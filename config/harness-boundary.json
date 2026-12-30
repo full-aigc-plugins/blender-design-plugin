@@ -1,7 +1,7 @@
 {
   "schemaVersion": "partme-harness-boundary/v1",
   "mode": "continuous-diff",
-  "pinnedRuntimeVersion": "0.7.0-rc.4",
+  "pinnedRuntimeVersion": "0.7.0-rc.5",
   "localTreeSha256": "92d6a8c6c71b3ac9e5d7bb0d9bd673a8f00d435160ffd11ace1ab543409340bb",
-  "upstreamTreeSha256": "86f22e04a7a1c1cef16e147955f08b3b12794804ebf12d050a8437c5a939441b"
+  "upstreamTreeSha256": "6e5251c12552ab246cc015b2fa19eacf8ef10c544cde15a370cd655dccb8c1c8"
 }

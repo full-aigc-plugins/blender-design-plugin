@@ -6,12 +6,12 @@ software remain the property of their respective owners.
 This repository does not redistribute Blender, ffmpeg, a vendor uploader, or another product's
 private runtime. Users install Blender separately from its official distribution.
 
-This plugin redistributes the open-source **PartMe Blender MCP 0.7.0-rc.4** runtime and Blender Add-on
-from <https://github.com/full-aigc-plugins/blender-mcp> as unmodified, SHA-256-pinned release artifacts.
+This plugin redistributes the open-source **PartMe Blender MCP 0.7.0-rc.5** runtime and Blender Add-on
+from <https://github.com/full-aigc-plugins/blender-mcp> as unmodified, SHA-256-pinned build artifacts.
 They remain governed by the license and notices included in those archives. The pinned version,
 release URLs, file paths, and checksums are recorded in `runtime.lock.json`.
 
-The `managedAddon` entry uses a byte-identical copy of the released Add-on for
+The `managedAddon` entry uses a byte-identical copy of the bundled Add-on for
 automatic setup and managed export. Both entry points pin the same upstream
 release URL and SHA-256 digest. No local patch is applied.
 

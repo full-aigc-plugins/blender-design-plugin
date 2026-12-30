@@ -39,7 +39,7 @@ class SharedEnvironmentTests(unittest.TestCase):
     def test_reuse_compatible_python_without_install(self):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"PARTME_BLENDER_MCP_CACHE": tmp}), \
                 patch.object(boot, "detect_runtime", return_value={
-                    "version":"0.7.0-rc.4","state":"ready","source":"installer","python":sys.executable,
+                    "version":"0.7.0-rc.5","state":"ready","source":"installer","python":sys.executable,
                     "installed":False}), patch.object(boot, "_acquire_lock", side_effect=AssertionError):
             self.assertEqual(boot.ensure_runtime()["python"], sys.executable)
             self.assertEqual(list(Path(tmp).iterdir()), [])

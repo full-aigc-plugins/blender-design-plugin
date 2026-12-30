@@ -2,7 +2,7 @@
 
 > Modeling, rigging, materials, animation, rendering and export
 
-**Version**: 0.19.1 · **License**: Apache-2.0 · **Skills**: 38
+**Version**: 0.19.2 · **License**: Apache-2.0 · **Skills**: 38
 
 [简体中文](README.md) · [Install](#installation) · [Quick start](#quick-start) · [Project layout](#project-layout)
 
@@ -90,7 +90,7 @@ Restart the host and start read-only. If Codex connects to Blender but cannot fi
 
 ## Automatic MCP environment setup
 
-The plugin reuses compatible Python environments on startup. Install the companion Add-on with `blender_auto_setup`, then open **PartMe MCP → Access** in Blender and leave MCP Python blank. Both the Add-on and Runtime use the upstream 0.7.0-rc.4 release. If Blender still runs rc.3 or earlier, save your work, upgrade the companion Add-on and restart Blender.
+The plugin reuses compatible Python environments on startup. Install the companion Add-on with `blender_auto_setup`, then open **PartMe MCP → Access** in Blender and leave MCP Python blank. The bundled Add-on and Runtime both use 0.7.0-rc.5. Rollback preserves unused materials, earlier edits and the saved or untitled file identity. Inspect the scene again after `ROLLBACK_FAILED`. If Blender still runs rc.4 or earlier, save your work, upgrade the companion Add-on and restart Blender.
 
 - **Recheck** reports the environment source, Python version and SDK version without installing anything. Valid manual overrides take priority.
 - **Repair** first looks for a reusable environment. If dependencies are missing, repair or initial plugin startup can download them into a private virtual environment. It becomes active only after verification. System and Blender Python installations remain untouched. If no supported Python exists, install Python 3.11–3.13 and recheck.
@@ -100,7 +100,7 @@ The plugin checks the official MCP SDK `>=2.2,<3` and matching Tencent Cloud dep
 
 ### Upgrading with saved settings
 
-The 0.19.1 companion restores the output and asset directories, execution mode, asset strategy and proxy setting from `partme_blender_mcp_settings.json` in Blender's user configuration directory. The output directory precedence is `outputRoot`, `PARTME_BLENDER_OUTPUT_ROOT`, the saved directory, then `~/partme/blender/design-outputs`. A directory override preserves read-only mode.
+The 0.19.2 companion restores the output and asset directories, execution mode, asset strategy and proxy setting from `partme_blender_mcp_settings.json` in Blender's user configuration directory. The output directory precedence is `outputRoot`, `PARTME_BLENDER_OUTPUT_ROOT`, the saved directory, then `~/partme/blender/design-outputs`. A directory override preserves read-only mode.
 
 Local MCP starts on normal foreground launches. To disable it, open **Preferences → Add-ons → PartMe Blender MCP**. Deleted managed caches are skipped while manual paths are preserved. Background processes and existing files require an explicit connection. See the [upgrade and connection checks](docs/verification/settings-upgrade.md).
 
