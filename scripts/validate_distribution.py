@@ -114,8 +114,8 @@ LARGE_BINARY_ALLOWLIST = {
     # These exact release assets are also checked below against immutable
     # version, URL and SHA-256 constants. The runtime has legitimately grown
     # beyond the generic 1 MiB media limit; no other vendor ZIP is exempt.
-    "vendor/partme-blender-mcp-addon-0.7.0-rc.6.zip",
-    "vendor/partme-blender-mcp-runtime-0.7.0-rc.6.zip",
+    "vendor/partme-blender-mcp-addon-0.7.0-rc.7.zip",
+    "vendor/partme-blender-mcp-runtime-0.7.0-rc.7.zip",
 }
 SKIP_DIRS = {".git", ".superpowers", "__pycache__", "node_modules", ".worktrees"}
 BINARY_SUFFIXES = {
@@ -126,15 +126,15 @@ SEGMENT_CHARS = re.compile(r"^[A-Za-z0-9._-]+$")
 PARTME_RUNTIME = {
     "schemaVersion": "1.0.0",
     "product": "PartMe Blender MCP",
-    "version": "0.7.0-rc.6",
+    "version": "0.7.0-rc.7",
     "repository": "https://github.com/full-aigc-plugins/blender-mcp",
-    "release": "https://github.com/full-aigc-plugins/blender-mcp/releases/tag/v0.7.0-rc.6",
+    "release": "https://github.com/full-aigc-plugins/blender-mcp/releases/tag/v0.7.0-rc.7",
 }
 PARTME_ARTIFACTS = {
     "runtime": {
-        "path": "vendor/partme-blender-mcp-runtime-0.7.0-rc.6.zip",
-        "url": "https://github.com/full-aigc-plugins/blender-mcp/releases/download/v0.7.0-rc.6/partme-blender-mcp-runtime-0.7.0-rc.6.zip",
-        "sha256": "5b794a34a8b85051dd38df8d1bdfe40b64626a29b4725cb5bff99f203c2ce409",
+        "path": "vendor/partme-blender-mcp-runtime-0.7.0-rc.7.zip",
+        "url": "https://github.com/full-aigc-plugins/blender-mcp/releases/download/v0.7.0-rc.7/partme-blender-mcp-runtime-0.7.0-rc.7.zip",
+        "sha256": "d636948b11ffc4857750339bdeb44029b1969b4531226b2a7d6f6a4abf7974aa",
         "members": (
             "pyproject.toml",
             "src/partme_blender_mcp/__init__.py",
@@ -145,9 +145,9 @@ PARTME_ARTIFACTS = {
         ),
     },
     "managedAddon": {
-        "path": "vendor/managed/partme-blender-mcp-addon-0.7.0-rc.6.zip",
-        "source": "https://github.com/full-aigc-plugins/blender-mcp/releases/download/v0.7.0-rc.6/partme-blender-mcp-addon-0.7.0-rc.6.zip",
-        "sha256": "1acaee865e7448a3942b218aa26278318eefc8186a015193e8694fb8c2670de4",
+        "path": "vendor/managed/partme-blender-mcp-addon-0.7.0-rc.7.zip",
+        "source": "https://github.com/full-aigc-plugins/blender-mcp/releases/download/v0.7.0-rc.7/partme-blender-mcp-addon-0.7.0-rc.7.zip",
+        "sha256": "a9a0f395f7bd62639224aafd5907fefa1b10ad7243c3a645ec499e6dda2a7104",
         "members": (
             "partme_blender_mcp/mcp_environment.py",
             "partme_blender_mcp/execution_settings.py",
@@ -157,9 +157,9 @@ PARTME_ARTIFACTS = {
         ),
     },
     "addon": {
-        "path": "vendor/partme-blender-mcp-addon-0.7.0-rc.6.zip",
-        "url": "https://github.com/full-aigc-plugins/blender-mcp/releases/download/v0.7.0-rc.6/partme-blender-mcp-addon-0.7.0-rc.6.zip",
-        "sha256": "1acaee865e7448a3942b218aa26278318eefc8186a015193e8694fb8c2670de4",
+        "path": "vendor/partme-blender-mcp-addon-0.7.0-rc.7.zip",
+        "url": "https://github.com/full-aigc-plugins/blender-mcp/releases/download/v0.7.0-rc.7/partme-blender-mcp-addon-0.7.0-rc.7.zip",
+        "sha256": "a9a0f395f7bd62639224aafd5907fefa1b10ad7243c3a645ec499e6dda2a7104",
         "members": (
             "partme_blender_mcp/__init__.py",
             "partme_blender_mcp/panel.py",
