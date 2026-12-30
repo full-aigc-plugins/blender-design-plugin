@@ -38,6 +38,12 @@ import sys
 import zipfile
 from pathlib import Path
 
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scripts.blender_guide import topics
+from scripts.vendor.skill_vendor import EXTERNAL, check_contents, load_lock, sources
+
 # --- project policy -------------------------------------------------------
 
 NAME_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -52,6 +58,9 @@ REQUIRED_FILES = (
     "PRIVACY.md",
     "TERMS.md",
     "THIRD_PARTY_NOTICES.md",
+    "scripts/blender_guide.py",
+    "scripts/camera_audit.py",
+    "scripts/vendor/skill_vendor.py",
     "docs/portable-migration.md",
     "runtime.lock.json",
 )
@@ -105,8 +114,8 @@ LARGE_BINARY_ALLOWLIST = {
     # These exact release assets are also checked below against immutable
     # version, URL and SHA-256 constants. The runtime has legitimately grown
     # beyond the generic 1 MiB media limit; no other vendor ZIP is exempt.
-    "vendor/partme-blender-mcp-addon-0.7.0-rc.2.zip",
-    "vendor/partme-blender-mcp-runtime-0.7.0-rc.2.zip",
+    "vendor/partme-blender-mcp-addon-0.7.0-rc.3.zip",
+    "vendor/partme-blender-mcp-runtime-0.7.0-rc.3.zip",
 }
 SKIP_DIRS = {".git", ".superpowers", "__pycache__", "node_modules", ".worktrees"}
 BINARY_SUFFIXES = {
@@ -117,15 +126,15 @@ SEGMENT_CHARS = re.compile(r"^[A-Za-z0-9._-]+$")
 PARTME_RUNTIME = {
     "schemaVersion": "1.0.0",
     "product": "PartMe Blender MCP",
-    "version": "0.7.0-rc.2",
+    "version": "0.7.0-rc.3",
     "repository": "https://github.com/full-aigc-plugins/blender-mcp",
-    "release": "https://github.com/full-aigc-plugins/blender-mcp/releases/tag/v0.7.0-rc.2",
+    "release": "https://github.com/full-aigc-plugins/blender-mcp/releases/tag/v0.7.0-rc.3",
 }
 PARTME_ARTIFACTS = {
     "runtime": {
-        "path": "vendor/partme-blender-mcp-runtime-0.7.0-rc.2.zip",
-        "url": "https://github.com/full-aigc-plugins/blender-mcp/releases/download/v0.7.0-rc.2/partme-blender-mcp-runtime-0.7.0-rc.2.zip",
-        "sha256": "d4cb3c83fa6971f871f8d901cc4b7dbb575796e301bfa4fe28ebde9fbdde7511",
+        "path": "vendor/partme-blender-mcp-runtime-0.7.0-rc.3.zip",
+        "url": "https://github.com/full-aigc-plugins/blender-mcp/releases/download/v0.7.0-rc.3/partme-blender-mcp-runtime-0.7.0-rc.3.zip",
+        "sha256": "b0f4839472933a108034911e8911a038be9135f2389b7bbe8859a833586f2e21",
         "members": (
             "pyproject.toml",
             "src/partme_blender_mcp/__init__.py",
@@ -135,10 +144,22 @@ PARTME_ARTIFACTS = {
             "src/partme_blender_mcp/harness/visual_loop.py",
         ),
     },
+    "managedAddon": {
+        "path": "vendor/managed/partme-blender-mcp-addon-0.7.0-rc.3.zip",
+        "source": "https://github.com/full-aigc-plugins/blender-mcp/releases/download/v0.7.0-rc.3/partme-blender-mcp-addon-0.7.0-rc.3.zip",
+        "sha256": "87731d503c3abdaa4216b6c104573352c23723b175e6287a65d9d8dc5112c46d",
+        "members": (
+            "partme_blender_mcp/mcp_environment.py",
+            "partme_blender_mcp/execution_settings.py",
+            "partme_blender_mcp/remote.py",
+            "partme_blender_mcp/panel.py",
+            "partme_blender_mcp/harness/sdk_server.py",
+        ),
+    },
     "addon": {
-        "path": "vendor/partme-blender-mcp-addon-0.7.0-rc.2.zip",
-        "url": "https://github.com/full-aigc-plugins/blender-mcp/releases/download/v0.7.0-rc.2/partme-blender-mcp-addon-0.7.0-rc.2.zip",
-        "sha256": "15a75518547048be21eac3cee3d733c03fee73e6c7f8189f346676b00279dfc7",
+        "path": "vendor/partme-blender-mcp-addon-0.7.0-rc.3.zip",
+        "url": "https://github.com/full-aigc-plugins/blender-mcp/releases/download/v0.7.0-rc.3/partme-blender-mcp-addon-0.7.0-rc.3.zip",
+        "sha256": "87731d503c3abdaa4216b6c104573352c23723b175e6287a65d9d8dc5112c46d",
         "members": (
             "partme_blender_mcp/__init__.py",
             "partme_blender_mcp/panel.py",
@@ -260,7 +281,7 @@ def _validate_partme_runtime(root: Path, errors: list[str]) -> None:
         if not isinstance(record, dict):
             errors.append(f"runtime.lock.json missing artifacts.{artifact_name}")
             continue
-        for key in ("path", "url", "sha256"):
+        for key in ("path", "source" if "source" in expected else "url", "sha256"):
             if record.get(key) != expected[key]:
                 errors.append(
                     f"runtime.lock.json artifacts.{artifact_name}.{key} "
@@ -515,6 +536,22 @@ def validate(root: Path) -> list[str]:
         errors.append("defaultPrompt entries must be strings of at most 128 characters")
 
     _validate_skills(root, manifest, errors)
+    try:
+        lock = load_lock(root / "skills.lock.json")
+        locked = {source["package"]: (source, dest) for source, dest in sources(lock, root)}
+        if set(locked) != {"blender-skills", EXTERNAL}:
+            raise ValueError("missing or unexpected skill source")
+        for source, dest in locked.values():
+            check_contents(source, dest)
+        routes = topics(root)
+        if {"blender-" + key for key in routes} != set(locked[EXTERNAL][0]["skills"]):
+            raise ValueError("incomplete EL4CTEO topic mapping")
+        for route in routes.values():
+            if not route["domains"] or any(not (root / "skills" / name / "SKILL.md").is_file()
+                                           for name in route["domains"]):
+                raise ValueError("unknown local skill in topic mapping")
+    except (KeyError, OSError, RuntimeError, TypeError, ValueError) as exc:
+        errors.append(f"invalid skill sources: {exc}")
 
     for skill_name in EXPECTED_SKILLS:
         if not (root / "skills" / skill_name / "SKILL.md").is_file():

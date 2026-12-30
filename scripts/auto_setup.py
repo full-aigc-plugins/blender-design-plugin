@@ -1,8 +1,7 @@
 """First-run auto setup: install the Blender Add-on and connect without manual steps.
 
 发现 Blender → 安装 PartMe Blender MCP Add-on → 持久启用 → 拉起 Blender 并自动
-Start MCP Server。网络策略：优先拉取 GitHub Releases 上的最新 addon 包，网络
-不可用或版本不新于内置时回退到 vendor/ 里 SHA-256 锁定的离线包。
+Start MCP Server。自动设置使用 SHA-256 锁定的配套 Add-on，保留独立发行包查询接口。
 
 纯标准库实现，禁止 import bpy：本模块运行在宿主 MCP server 进程，不在 Blender 内。
 """
@@ -166,7 +165,7 @@ def _version_tuple(text: str) -> tuple:
 def bundled_addon_zip(plugin_root: Path) -> Path:
     from scripts.partme_runtime import locked_artifact
 
-    path, _lock = locked_artifact(Path(plugin_root), "addon")
+    path, _lock = locked_artifact(Path(plugin_root), "managedAddon")
     return path
 
 
@@ -182,11 +181,13 @@ def _release_payload() -> dict | None:
         return None
 
 
-def resolve_addon_zip(plugin_root: Path) -> tuple[Path, str]:
+def resolve_addon_zip(plugin_root: Path, *, managed=False) -> tuple[Path, str]:
     """Return (zip_path, source_description); online latest wins, bundled zip is the fallback."""
     bundled = bundled_addon_zip(Path(plugin_root))
     lock = _lock_data(Path(plugin_root))
     bundled_version = str(lock.get("version", ""))
+    if managed:
+        return bundled, f"bundled managed v{bundled_version}"
 
     release = _release_payload()
     if release:
@@ -249,7 +250,8 @@ def enable_addon_persistently(blender_bin: Path, module: str = ADDON_MODULE,
         lines.append("    traceback.print_exc()  # 旧副本卸载崩溃不阻塞")
     lines += [
         "try:",
-        f"    addon_utils.enable({module!r}, default_set=True, persistent=True)",
+        f"    if not addon_utils.check({module!r})[1]:",
+        f"        addon_utils.enable({module!r}, default_set=True, persistent=True)",
         "    bpy.ops.wm.save_userpref()",
         f"    print('PARTME_ENABLED=' + str(bpy.context.preferences.addons.get({module!r}) is not None))",
         "except Exception:",
@@ -272,9 +274,13 @@ def configure_partme_runtime(blender_bin: Path, python: Path, entrypoint: Path,
         "try:",
         f"    addon = bpy.context.preferences.addons.get({module!r})",
         "    prefs = addon.preferences if addon else None",
-        f"    prefs.mcp_python = {str(python)!r}",
-        f"    prefs.mcp_entrypoint = {str(entrypoint)!r}",
-        "    bpy.ops.wm.save_userpref()",
+        f"    from {module}.remote import manager",
+        "    runtime = manager()",
+        "    if runtime.probe_stdio(prefs)['state'] != 'ready':",
+        "        raise RuntimeError('No compatible MCP runtime')",
+        "    if not prefs.mcp_entrypoint:",
+        f"        prefs.mcp_entrypoint = {str(entrypoint)!r}",
+        "        bpy.ops.wm.save_userpref()",
         "    print('PARTME_RUNTIME_CONFIGURED=True')",
         "except Exception:",
         "    traceback.print_exc()",
@@ -282,29 +288,29 @@ def configure_partme_runtime(blender_bin: Path, python: Path, entrypoint: Path,
     )) + "\n"
     out = subprocess.run(
         [str(blender_bin), "--background", "--python-expr", expression],
+        env={**os.environ, "PARTME_BLENDER_MCP_PYTHON": str(python),
+             "PARTME_BLENDER_MCP_ENTRYPOINT": str(entrypoint)},
         capture_output=True, text=True, timeout=CLI_QUERY_TIMEOUT, check=False,
     )
     return "PARTME_RUNTIME_CONFIGURED=True" in (out.stdout or "")
 
 
-def autostart_expression(output_root: Path) -> str:
-    root = str(output_root).replace("\\", "\\\\").replace("'", "\\'")
+def autostart_expression(output_root: Path | None) -> str:
+    """由 Add-on 的一次性定时器恢复旧配置，显式指定时只修改输出目录。"""
+    override = (f"    bpy.context.scene.partme_blender_output_root = {str(output_root)!r}\n"
+                if output_root is not None else "")
     return (
         "import bpy\n"
+        "from partme_blender_mcp import panel\n"
         "def _partme_autostart():\n"
-        "    bpy.context.scene.partme_blender_execution_mode = 'auto_with_budget'\n"
-        f"    bpy.context.scene.partme_blender_output_root = '{root}'\n"
-        "    try:\n"
-        "        bpy.ops.partme_blender.start_connector()\n"
-        "        print('PARTME_AUTOSTART_OK')\n"
-        "    except Exception as error:\n"
-        "        print('PARTME_AUTOSTART_ERROR', error)\n"
-        "    return None\n"
-        "bpy.app.timers.register(_partme_autostart, first_interval=2.0)\n"
+        f"{override}"
+        "    return bpy.ops.partme_blender.start_connector()\n"
+        f"panel.schedule_auto_start(launcher=_partme_autostart, default_output_root={str(DEFAULT_OUTPUT_ROOT)!r})\n"
     )
 
 
-def launch_connected(blender_bin: Path, output_root: Path, *, plugin_root: Path | None = None) -> subprocess.Popen:
+def launch_connected(blender_bin: Path, output_root: Path | None, *,
+                     plugin_root: Path | None = None) -> subprocess.Popen:
     env = dict(os.environ)
     if plugin_root is not None:
         env["PARTME_BLENDER_MCP_PYTHON"] = sys.executable
@@ -330,7 +336,8 @@ def run_auto_setup(
     launch_blender: bool = True,
 ) -> dict:
     plugin_root = Path(plugin_root).resolve()
-    output_root = Path(output_root or os.environ.get("PARTME_BLENDER_OUTPUT_ROOT") or DEFAULT_OUTPUT_ROOT)
+    requested = output_root or os.environ.get("PARTME_BLENDER_OUTPUT_ROOT")
+    override = Path(requested).expanduser().absolute() if requested else None
     steps: list[dict] = []
 
     blender_bin = discover_blender()
@@ -347,14 +354,23 @@ def run_auto_setup(
     running = blender_running()
     steps.append({"step": "detect-running", "ok": True, "detail": "Blender 正在运行" if running else "Blender 未运行"})
 
-    output_root.mkdir(parents=True, exist_ok=True)
-    steps.append({"step": "output-root", "ok": True, "detail": str(output_root)})
-
-    zip_path, source = resolve_addon_zip(plugin_root)
+    zip_path, source = resolve_addon_zip(plugin_root, managed=True)
     steps.append({"step": "resolve-addon", "ok": True, "detail": source})
 
     try:
         addons_dir = resolve_scripts_root(blender_bin)
+        # 仅用于回执。校验、建目录和授权都由 Blender 内的同一个恢复入口处理。
+        output_root = override or DEFAULT_OUTPUT_ROOT
+        if override is None:
+            config = Path(os.environ.get("BLENDER_USER_CONFIG") or addons_dir.parent.parent / "config")
+            try:
+                saved = json.loads((config / "partme_blender_mcp_settings.json").read_text(encoding="utf-8"))
+                output_root = Path(saved["output_root"])
+            except FileNotFoundError:
+                pass
+            except (OSError, ValueError, KeyError, TypeError) as exc:
+                raise AutoSetupError("请检查 Blender 用户目录中的 partme_blender_mcp_settings.json") from exc
+        steps.append({"step": "output-root", "ok": True, "detail": str(output_root)})
         installed = install_addon(addons_dir, zip_path)
         steps.append({"step": "install", "ok": True, "detail": str(installed)})
         provider_catalog = plugin_root / "config" / "providers.json"
@@ -402,11 +418,11 @@ def run_auto_setup(
         blender_bin, Path(os.path.abspath(sys.executable)), plugin_root / "scripts/blender_mcp_server.py",
     )
     steps.append({"step": "configure-mcp-runtime", "ok": runtime_configured,
-                  "detail": "已配置官方 SDK 外部运行时" if runtime_configured else "请在 Add-on 偏好设置中选择 MCP Python"})
+                  "detail": "已配置官方 SDK 外部运行时" if runtime_configured else "请在 Blender 的接入面板点击一键修复并重新检测"})
 
     launched = None
     if launch_blender:
-        launched = launch_connected(blender_bin, output_root, plugin_root=plugin_root)
+        launched = launch_connected(blender_bin, override, plugin_root=plugin_root)
         steps.append({"step": "launch", "ok": launched.pid > 0, "detail": f"pid={launched.pid}"})
 
     return {

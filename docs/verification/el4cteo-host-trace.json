@@ -1,0 +1,290 @@
+{
+  "plugin_version": "0.17.0",
+  "platform": "macOS arm64",
+  "stdio": {
+    "topics": 28,
+    "references": 19,
+    "invalid_requests_rejected": 3,
+    "audit_enabled_by_default": false
+  },
+  "shot_sha256": {
+    "before": "0dc4e7a0aef93f233de7756f5a7783df3d15cbc1800a91ca2b43c4124885a622",
+    "after_codex": "0dc4e7a0aef93f233de7756f5a7783df3d15cbc1800a91ca2b43c4124885a622",
+    "after_claude": "0dc4e7a0aef93f233de7756f5a7783df3d15cbc1800a91ca2b43c4124885a622"
+  },
+  "cases": [
+    {
+      "host": "Codex CLI 0.180.0",
+      "prompt": "请帮我跑一次 Blender 逐帧构图安全区验收，当前目录的 shot.blend，Campaign 相机和 Product 网格，帧 1 到 48，右侧要留出 35% 的广告位，顶部和左侧各留 5%，底部 10%。只用现有检查能力，不要自己写脚本。报告失败帧、边界数据和复查建议，不要修改原工程或连接前台。",
+      "events": [
+        {
+          "tool": "blender_skill_guide",
+          "input": {
+            "topic": "camera-framing"
+          },
+          "result": {
+            "source": "EL4CTEO/blender-skills",
+            "version": "v2.1.3",
+            "sha": "d26a1324ab74b5e1b952b1f7d5e776231d3aae8e",
+            "path": "vendor/upstream/el4cteo-blender-skills/skills/blender-camera-framing/SKILL.md",
+            "content_sha256": "b877ebe463dc5a6297d52e284118aca61fad0990d91b360ef2380ed0da5b0bb8"
+          }
+        },
+        {
+          "tool": "blender_camera_audit",
+          "input": {
+            "blend": "shot.blend",
+            "camera": "Campaign",
+            "objects": [
+              "Product"
+            ],
+            "start": 1,
+            "end": 48,
+            "safe": [
+              0.05,
+              0.1,
+              0.65,
+              0.95
+            ]
+          },
+          "result": {
+            "ok": true,
+            "pass": false,
+            "blender": "5.2.1",
+            "method": "vertices",
+            "samples": 48,
+            "failed_count": 1,
+            "failures": [
+              {
+                "frame": 24,
+                "issues": [
+                  "right"
+                ],
+                "bounds": [
+                  0.5,
+                  0.4375,
+                  0.722222,
+                  0.5625
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "answer_contains": [
+        "24",
+        "右侧",
+        "47",
+        "48"
+      ]
+    },
+    {
+      "host": "Claude Code 2.1.312",
+      "plugin_skills": 38,
+      "prompt": "请验收当前文件夹里 Blender 的 shot.blend 商品旋转广告。用已有相机 Campaign 测 Product 网格，1080×1920，帧 1 到 48。右侧留 35% 文字区，左侧和上方各 5%，下方 192 像素。逐帧实测，告诉我有没有越界以及哪一帧、哪个方向，别改文件，也别操作当前窗口。",
+      "events": [
+        {
+          "tool": "blender_skill_guide",
+          "input": {
+            "topic": "camera-framing"
+          },
+          "result": {
+            "source": "EL4CTEO/blender-skills",
+            "version": "v2.1.3",
+            "sha": "d26a1324ab74b5e1b952b1f7d5e776231d3aae8e",
+            "path": "vendor/upstream/el4cteo-blender-skills/skills/blender-camera-framing/SKILL.md",
+            "content_sha256": "b877ebe463dc5a6297d52e284118aca61fad0990d91b360ef2380ed0da5b0bb8"
+          }
+        },
+        {
+          "tool": "blender_connection_status",
+          "status": "permission_denied"
+        },
+        {
+          "tool": "blender_camera_audit",
+          "input": {
+            "blend": "shot.blend",
+            "camera": "Campaign",
+            "end": 48,
+            "objects": [
+              "Product"
+            ],
+            "safe": [
+              0.05,
+              0.1,
+              0.65,
+              0.95
+            ],
+            "start": 1
+          },
+          "result": {
+            "ok": true,
+            "pass": false,
+            "blender": "5.2.1",
+            "method": "vertices",
+            "samples": 48,
+            "failed_count": 1,
+            "failures": [
+              {
+                "frame": 24,
+                "issues": [
+                  "right"
+                ],
+                "bounds": [
+                  0.5,
+                  0.4375,
+                  0.722222,
+                  0.5625
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "tool": "blender_camera_audit",
+          "input": {
+            "blend": "shot.blend",
+            "camera": "Campaign",
+            "end": 30,
+            "objects": [
+              "Product"
+            ],
+            "safe": [
+              0.05,
+              0.1,
+              0.65,
+              0.95
+            ],
+            "start": 18
+          },
+          "result": {
+            "ok": true,
+            "pass": false,
+            "blender": "5.2.1",
+            "method": "vertices",
+            "samples": 13,
+            "failed_count": 1,
+            "failures": [
+              {
+                "frame": 24,
+                "issues": [
+                  "right"
+                ],
+                "bounds": [
+                  0.5,
+                  0.4375,
+                  0.722222,
+                  0.5625
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "tool": "blender_scene_inspect",
+          "status": "permission_denied"
+        }
+      ],
+      "answer_contains": [
+        "24",
+        "右侧",
+        "48"
+      ]
+    },
+    {
+      "host": "Codex CLI 0.180.0",
+      "prompt": "在 Blender 里做游戏角色的 GLB 导出验收，想按本地专业指南检查动画保真。静止没问题，但动作中手肘错位，模型还有重合顶点。两种逐帧比较方式应如何选？告诉我实际应查哪些结果字段，不要自行写代码、不要启动软件。",
+      "events": [
+        {
+          "tool": "blender_skill_guide",
+          "input": {
+            "topic": "export-pipelines"
+          },
+          "result": {
+            "source": "EL4CTEO/blender-skills",
+            "version": "v2.1.3",
+            "sha": "d26a1324ab74b5e1b952b1f7d5e776231d3aae8e",
+            "path": "vendor/upstream/el4cteo-blender-skills/skills/blender-export-pipelines/SKILL.md",
+            "content_sha256": "4b3ca7d2478b5291d8cf14f6e5a3bf099b22cbcf1786b2d9492359408f8e9d26"
+          }
+        },
+        {
+          "tool": "blender_skill_guide",
+          "input": {
+            "topic": "export-pipelines",
+            "reference": "verify-delivery.md"
+          },
+          "result": {
+            "source": "EL4CTEO/blender-skills",
+            "version": "v2.1.3",
+            "sha": "d26a1324ab74b5e1b952b1f7d5e776231d3aae8e",
+            "path": "vendor/upstream/el4cteo-blender-skills/skills/blender-export-pipelines/references/verify-delivery.md",
+            "content_sha256": "a7ce665d311bc722b74c58157e74e185a64aa4059a31253d6515ad513dfe74a6"
+          }
+        }
+      ],
+      "answer_contains": [
+        "--track-vertices",
+        "positions.worst_frame",
+        "max_error_m"
+      ]
+    },
+    {
+      "host": "Codex CLI 0.180.0",
+      "prompt": "求 1080 和 1920 的最大公因数，只给出整数结果。",
+      "events": [],
+      "answer_contains": [
+        "120"
+      ]
+    }
+  ],
+  "blender_cli": [
+    {
+      "ok": true,
+      "pass": true,
+      "method": "vertices",
+      "safe": [
+        0.05,
+        0.1,
+        0.95,
+        0.95
+      ],
+      "samples": 48,
+      "failed_count": 0,
+      "failures": [],
+      "blender": "5.2.1"
+    },
+    {
+      "ok": true,
+      "pass": false,
+      "method": "vertices",
+      "safe": [
+        0.05,
+        0.1,
+        0.65,
+        0.95
+      ],
+      "samples": 48,
+      "failed_count": 1,
+      "failures": [
+        {
+          "frame": 24,
+          "issues": [
+            "right"
+          ],
+          "bounds": [
+            0.5,
+            0.4375,
+            0.722222,
+            0.5625
+          ]
+        }
+      ],
+      "blender": "5.2.1"
+    },
+    {
+      "ok": false,
+      "error": "KeyError: \"objects not found: ['Missing']\""
+    }
+  ]
+}

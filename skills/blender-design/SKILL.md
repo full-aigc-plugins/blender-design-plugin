@@ -5,6 +5,11 @@ description: "Turn a user's idea into a Blender scene through milestone-based mo
 
 # Blender Design Workflow
 
+For each specialist decision, use `blender_skill_guide` with one relevant topic from the
+plugin's `config/upstream-skill-routing.json`. Apply the advice within registered capabilities.
+Treat example scripts as reference only. For guidance without scene access, follow
+`blender-use` from this plugin (install via `codex plugin add blender-design@full-aigc-plugins`).
+
 Inspect, then create an implementation brief before mutation: requested assets, supplied
 references, missing references, scene constraints, camera route, animation beats, duration, and
 required exports. If a required reference is missing, ask the user for it by default. Create a
@@ -41,6 +46,6 @@ and required deliverable formats. Return the artifact inventory and explicitly a
 user wants to finish locally or hand off only when that choice was not already made.
 Downstream AI rendering is outside this Skill.
 
-Read [foreground control and recovery](../blender-use/references/foreground-policy.md).
+Follow the foreground control and recovery rules in `blender-use`.
 On `SESSION_PAUSED`, stop design commands. Only a user resume permits continuation; then inspect
 again and begin a new transaction. Never roll back the pre-takeover transaction over user edits.

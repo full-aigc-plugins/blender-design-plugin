@@ -23,15 +23,12 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           changed="$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")"
-          # The harness-specific blender-design/blender-mcp-setup skills and the
-          # skills/blender-design-* namespace and blender-visual-loop are maintained
-          # in this repository;
-          # only upstream-vendored skill bodies require the lockfile.
-          vendored="$(echo "$changed" | grep '^skills/' \
-            | grep -v '^skills/blender-design/' \
-            | grep -v '^skills/blender-mcp-setup/' \
-            | grep -v '^skills/blender-visual-loop/' \
-            | grep -v '^skills/blender-design-' || true)"
+          # 只约束锁内目录，避免把本地入口当成上游副本。
+          jq -r '.sources[] | .dest as $d | .skills[] | $d + . + "/"' skills.lock.json > "$RUNNER_TEMP/vendor-paths"
+          vendored="$(grep -F -f "$RUNNER_TEMP/vendor-paths" <<< "$changed" || true)"
+          if grep -q '^vendor/upstream/' <<< "$changed"; then
+            vendored="EL4CTEO snapshot"
+          fi
           if [ -n "$vendored" ] && ! echo "$changed" | grep -q '^skills\.lock\.json$'; then
             echo "::error::vendored skills/ changed without skills.lock.json. Skill bodies are vendored; edit the source package and run scripts/vendor/skill_vendor.py update."
             echo "$vendored"

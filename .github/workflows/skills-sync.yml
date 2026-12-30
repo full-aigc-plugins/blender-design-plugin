@@ -23,34 +23,43 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
-      - name: Vendor skills from pinned sources
-        run: python3 scripts/vendor/skill_vendor.py update
+      - name: Check stable EL4CTEO release and prepare a reviewed snapshot
+        run: |
+          gh api repos/EL4CTEO/blender-skills/releases/latest --jq '{tag_name,draft,prerelease}' > "$RUNNER_TEMP/latest.json"
+          python3 scripts/vendor/skill_vendor.py update --release-json "$RUNNER_TEMP/latest.json"
       - name: Verify the fresh snapshot
         run: python3 scripts/vendor/skill_vendor.py check
       - name: Push the sync branch when the snapshot changed
         id: push
         run: |
-          if git diff --quiet && git diff --cached --quiet; then
+          git add -- skills/ vendor/upstream/el4cteo-blender-skills/ skills.lock.json
+          if git diff --cached --quiet; then
             echo "vendored skills already current; nothing to sync"
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B chore/skills-sync
-          git add skills/ skills.lock.json
-          git commit -m "chore: sync vendored skills from source packages"
-          git push --force-with-lease origin chore/skills-sync
+          branch="chore/skills-sync-$(git hash-object skills.lock.json | cut -c1-12)"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          if [ -z "$(git ls-remote --heads origin "$branch")" ]; then
+            git commit -m "chore: 同步已锁定的 Blender 技能来源"
+            git push origin "HEAD:refs/heads/$branch"
+          fi
           echo "changed=true" >> "$GITHUB_OUTPUT"
       - name: Open the sync PR if none exists
         if: steps.push.outputs.changed == 'true'
         run: |
-          if gh pr view chore/skills-sync >/dev/null 2>&1; then
-            echo "sync PR already open; branch updated"
+          branch="${{ steps.push.outputs.branch }}"
+          if gh pr view "$branch" >/dev/null 2>&1; then
+            echo "sync PR already exists"
             exit 0
+          fi
+          options=(--head "$branch" --base main)
+          if gh api "repos/$GITHUB_REPOSITORY/labels/skills-sync" --silent 2>/dev/null; then
+            options+=(--label skills-sync)
           fi
           gh pr create \
             --title "chore: sync vendored skills" \
             --body "Automated refresh of the vendored skill snapshot from skills.lock.json sources. All gates must be green before merge." \
-            --head chore/skills-sync --base main \
-            --label skills-sync
+            "${options[@]}"

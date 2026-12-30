@@ -44,7 +44,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python scripts/validate_distribution.py .
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python scripts/package_connector.py dist/blender-connector-0.3.0-windows-l4.zip
+          python scripts/package_connector.py --managed dist/blender-connector-0.3.0-windows-l4.zip
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Run real Blender recovery and Rigify acceptance
         shell: pwsh

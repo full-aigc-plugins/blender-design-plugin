@@ -1,0 +1,731 @@
+{
+  "verified": "2026-12-29",
+  "platform": "macOS 27.2.1 arm64",
+  "blender": "5.2.1 LTS",
+  "pluginVersion": "0.18.0",
+  "managedAddon": {
+    "path": "vendor/partme-blender-mcp-addon-0.7.0-rc.2+environment.1.zip",
+    "source": "blender-mcp/scripts/package_release.py#addon_entries",
+    "sha256": "b87a278935cc518d51b0141f4db4987b66a750960da2c517fddf8843810fb747"
+  },
+  "runtimeSHA256": "d4cb3c83fa6971f871f8d901cc4b7dbb575796e301bfa4fe28ebde9fbdde7511",
+  "network": "127.0.0.1",
+  "setupAfterBlenderRestart": {
+    "empty": true,
+    "entrypoint": true,
+    "state": "ready",
+    "source": "plugin"
+  },
+  "foreground": {
+    "sameBlenderSession": {
+      "stdio": true,
+      "http": true,
+      "sse": true
+    },
+    "remoteClients": {
+      "http": 1,
+      "sse": 1
+    },
+    "screenshot": "mcp-environment-live.png",
+    "screenshotSHA256": "b3fdfd879c9c522d2920acc8ad4f0548158d65ec74fb944b1b0512a417e01ed7"
+  },
+  "repairWithIsolatedCandidateList": {
+    "blender": "5.2.1 LTS",
+    "python": "3.12.12",
+    "sdk": "2.4.1",
+    "before": "unavailable",
+    "after": "ready",
+    "reused": true,
+    "baseUntouched": true,
+    "manualPython": false
+  },
+  "pluginEnvironment": {
+    "initialRepair": {
+      "state": "ready",
+      "source": "plugin",
+      "installed": true
+    },
+    "offlineStatus": {
+      "state": "ready",
+      "source": "plugin",
+      "installed": false,
+      "pythonVersion": "3.13.0",
+      "sdkVersion": "2.4.1"
+    },
+    "repeatRepair": {
+      "state": "ready",
+      "source": "plugin",
+      "installed": false,
+      "pythonVersion": "3.13.0",
+      "sdkVersion": "2.4.1"
+    }
+  },
+  "simulatedInstallerPathEmptyPATH": {
+    "state": "ready",
+    "source": "installer",
+    "installed": false,
+    "pythonVersion": "3.13.0",
+    "sdkVersion": "2.4.1"
+  },
+  "teardown": {
+    "checkedTCPPorts": 12,
+    "remainingListeners": 0
+  },
+  "runs": [
+    {
+      "blender": "5.2.1 LTS",
+      "pythonSource": "system",
+      "manualPython": false,
+      "pythonVersion": "3.13.0",
+      "sdkVersion": "1.30.0",
+      "plugin": false,
+      "stdioState": "ready",
+      "authRejections": {
+        "http_invalid": 401,
+        "http_missing": 401,
+        "sse_invalid": 401,
+        "sse_missing": 401
+      },
+      "activeClients": [
+        2,
+        1
+      ],
+      "httpClientsAfterDisconnect": 0,
+      "httpReconnectClients": 1,
+      "httpStoppedAlone": true,
+      "addonDisabled": true,
+      "revokeResult": [
+        "FINISHED"
+      ],
+      "firstFrameDelaySecondsAdded": 0,
+      "stdioClient": {
+        "server": "partme-blender-mcp",
+        "isError": false,
+        "connected": true,
+        "catalog": {
+          "pages": 4,
+          "schemaDigest": "49fd84d355eb16fc520901e6978fecefd2d8bc25fe740a2dc444dbe1bad0ea41",
+          "toolCount": 184
+        },
+        "visual": {
+          "bytes": 1207,
+          "imageCount": 1,
+          "isError": false,
+          "mimeType": "image/png"
+        }
+      },
+      "httpClient": {
+        "server": "partme-blender-mcp",
+        "isError": false,
+        "connected": true,
+        "catalog": {
+          "pages": 4,
+          "schemaDigest": "49fd84d355eb16fc520901e6978fecefd2d8bc25fe740a2dc444dbe1bad0ea41",
+          "toolCount": 184
+        },
+        "visual": {
+          "bytes": 1207,
+          "imageCount": 1,
+          "isError": false,
+          "mimeType": "image/png"
+        },
+        "quality": {
+          "floorIsError": false,
+          "floorPassed": true,
+          "motionIsError": false,
+          "motionPassed": true
+        }
+      },
+      "httpClient2": {
+        "server": "partme-blender-mcp",
+        "isError": false,
+        "connected": true,
+        "catalog": {
+          "pages": 4,
+          "schemaDigest": "49fd84d355eb16fc520901e6978fecefd2d8bc25fe740a2dc444dbe1bad0ea41",
+          "toolCount": 184
+        },
+        "visual": {
+          "bytes": 1207,
+          "imageCount": 1,
+          "isError": false,
+          "mimeType": "image/png"
+        },
+        "quality": {
+          "floorIsError": false,
+          "floorPassed": true,
+          "motionIsError": false,
+          "motionPassed": true
+        }
+      },
+      "httpReconnectClient": {
+        "server": "partme-blender-mcp",
+        "isError": false,
+        "connected": true,
+        "catalog": {
+          "pages": 4,
+          "schemaDigest": "49fd84d355eb16fc520901e6978fecefd2d8bc25fe740a2dc444dbe1bad0ea41",
+          "toolCount": 184
+        },
+        "visual": {
+          "bytes": 1207,
+          "imageCount": 1,
+          "isError": false,
+          "mimeType": "image/png"
+        },
+        "quality": {
+          "floorIsError": false,
+          "floorPassed": true,
+          "motionIsError": false,
+          "motionPassed": true
+        }
+      },
+      "sseClient": {
+        "server": "partme-blender-mcp",
+        "isError": false,
+        "connected": true,
+        "catalog": {
+          "pages": 4,
+          "schemaDigest": "49fd84d355eb16fc520901e6978fecefd2d8bc25fe740a2dc444dbe1bad0ea41",
+          "toolCount": 184
+        },
+        "visual": {
+          "bytes": 1207,
+          "imageCount": 1,
+          "isError": false,
+          "mimeType": "image/png"
+        },
+        "quality": {
+          "floorIsError": false,
+          "floorPassed": true,
+          "motionIsError": false,
+          "motionPassed": true
+        }
+      }
+    },
+    {
+      "blender": "5.2.1 LTS",
+      "pythonSource": "repair",
+      "manualPython": false,
+      "pythonVersion": "3.12.12",
+      "sdkVersion": "2.4.1",
+      "plugin": true,
+      "stdioState": "ready",
+      "authRejections": {
+        "http_invalid": 401,
+        "http_missing": 401,
+        "sse_invalid": 401,
+        "sse_missing": 401
+      },
+      "activeClients": [
+        2,
+        1
+      ],
+      "httpClientsAfterDisconnect": 0,
+      "httpReconnectClients": 1,
+      "httpStoppedAlone": true,
+      "addonDisabled": true,
+      "revokeResult": [
+        "FINISHED"
+      ],
+      "firstFrameDelaySecondsAdded": 0,
+      "stdioClient": {
+        "server": "partme-blender-mcp",
+        "isError": false,
+        "connected": true,
+        "catalog": {
+          "pages": 4,
+          "schemaDigest": "cd414ed6c72ab2c9767d05f86a421ede04129ce21f668da569dfb325ce663114",
+          "toolCount": 190
+        },
+        "visual": {
+          "bytes": 1207,
+          "imageCount": 1,
+          "isError": false,
+          "mimeType": "image/png"
+        }
+      },
+      "httpClient": {
+        "server": "partme-blender-mcp",
+        "isError": false,
+        "connected": true,
+        "catalog": {
+          "pages": 4,
+          "schemaDigest": "cd414ed6c72ab2c9767d05f86a421ede04129ce21f668da569dfb325ce663114",
+          "toolCount": 190
+        },
+        "visual": {
+          "bytes": 1207,
+          "imageCount": 1,
+          "isError": false,
+          "mimeType": "image/png"
+        },
+        "quality": {
+          "floorIsError": false,
+          "floorPassed": true,
+          "motionIsError": false,
+          "motionPassed": true
+        }
+      },
+      "httpClient2": {
+        "server": "partme-blender-mcp",
+        "isError": false,
+        "connected": true,
+        "catalog": {
+          "pages": 4,
+          "schemaDigest": "cd414ed6c72ab2c9767d05f86a421ede04129ce21f668da569dfb325ce663114",
+          "toolCount": 190
+        },
+        "visual": {
+          "bytes": 1207,
+          "imageCount": 1,
+          "isError": false,
+          "mimeType": "image/png"
+        },
+        "quality": {
+          "floorIsError": false,
+          "floorPassed": true,
+          "motionIsError": false,
+          "motionPassed": true
+        }
+      },
+      "httpReconnectClient": {
+        "server": "partme-blender-mcp",
+        "isError": false,
+        "connected": true,
+        "catalog": {
+          "pages": 4,
+          "schemaDigest": "cd414ed6c72ab2c9767d05f86a421ede04129ce21f668da569dfb325ce663114",
+          "toolCount": 190
+        },
+        "visual": {
+          "bytes": 1207,
+          "imageCount": 1,
+          "isError": false,
+          "mimeType": "image/png"
+        },
+        "quality": {
+          "floorIsError": false,
+          "floorPassed": true,
+          "motionIsError": false,
+          "motionPassed": true
+        }
+      },
+      "sseClient": {
+        "server": "partme-blender-mcp",
+        "isError": false,
+        "connected": true,
+        "catalog": {
+          "pages": 4,
+          "schemaDigest": "cd414ed6c72ab2c9767d05f86a421ede04129ce21f668da569dfb325ce663114",
+          "toolCount": 190
+        },
+        "visual": {
+          "bytes": 1207,
+          "imageCount": 1,
+          "isError": false,
+          "mimeType": "image/png"
+        },
+        "quality": {
+          "floorIsError": false,
+          "floorPassed": true,
+          "motionIsError": false,
+          "motionPassed": true
+        }
+      }
+    },
+    {
+      "blender": "5.2.1 LTS",
+      "pythonSource": "plugin",
+      "manualPython": false,
+      "pythonVersion": "3.13.0",
+      "sdkVersion": "2.4.1",
+      "plugin": true,
+      "stdioState": "ready",
+      "authRejections": {
+        "http_invalid": 401,
+        "http_missing": 401,
+        "sse_invalid": 401,
+        "sse_missing": 401
+      },
+      "activeClients": [
+        2,
+        1
+      ],
+      "httpClientsAfterDisconnect": 0,
+      "httpReconnectClients": 1,
+      "httpStoppedAlone": true,
+      "addonDisabled": true,
+      "revokeResult": [
+        "FINISHED"
+      ],
+      "firstFrameDelaySecondsAdded": 0,
+      "stdioClient": {
+        "server": "partme-blender-mcp",
+        "isError": false,
+        "connected": true,
+        "catalog": {
+          "pages": 4,
+          "schemaDigest": "cd414ed6c72ab2c9767d05f86a421ede04129ce21f668da569dfb325ce663114",
+          "toolCount": 190
+        },
+        "visual": {
+          "bytes": 1207,
+          "imageCount": 1,
+          "isError": false,
+          "mimeType": "image/png"
+        }
+      },
+      "httpClient": {
+        "server": "partme-blender-mcp",
+        "isError": false,
+        "connected": true,
+        "catalog": {
+          "pages": 4,
+          "schemaDigest": "cd414ed6c72ab2c9767d05f86a421ede04129ce21f668da569dfb325ce663114",
+          "toolCount": 190
+        },
+        "visual": {
+          "bytes": 1207,
+          "imageCount": 1,
+          "isError": false,
+          "mimeType": "image/png"
+        },
+        "quality": {
+          "floorIsError": false,
+          "floorPassed": true,
+          "motionIsError": false,
+          "motionPassed": true
+        }
+      },
+      "httpClient2": {
+        "server": "partme-blender-mcp",
+        "isError": false,
+        "connected": true,
+        "catalog": {
+          "pages": 4,
+          "schemaDigest": "cd414ed6c72ab2c9767d05f86a421ede04129ce21f668da569dfb325ce663114",
+          "toolCount": 190
+        },
+        "visual": {
+          "bytes": 1207,
+          "imageCount": 1,
+          "isError": false,
+          "mimeType": "image/png"
+        },
+        "quality": {
+          "floorIsError": false,
+          "floorPassed": true,
+          "motionIsError": false,
+          "motionPassed": true
+        }
+      },
+      "httpReconnectClient": {
+        "server": "partme-blender-mcp",
+        "isError": false,
+        "connected": true,
+        "catalog": {
+          "pages": 4,
+          "schemaDigest": "cd414ed6c72ab2c9767d05f86a421ede04129ce21f668da569dfb325ce663114",
+          "toolCount": 190
+        },
+        "visual": {
+          "bytes": 1207,
+          "imageCount": 1,
+          "isError": false,
+          "mimeType": "image/png"
+        },
+        "quality": {
+          "floorIsError": false,
+          "floorPassed": true,
+          "motionIsError": false,
+          "motionPassed": true
+        }
+      },
+      "sseClient": {
+        "server": "partme-blender-mcp",
+        "isError": false,
+        "connected": true,
+        "catalog": {
+          "pages": 4,
+          "schemaDigest": "cd414ed6c72ab2c9767d05f86a421ede04129ce21f668da569dfb325ce663114",
+          "toolCount": 190
+        },
+        "visual": {
+          "bytes": 1207,
+          "imageCount": 1,
+          "isError": false,
+          "mimeType": "image/png"
+        },
+        "quality": {
+          "floorIsError": false,
+          "floorPassed": true,
+          "motionIsError": false,
+          "motionPassed": true
+        }
+      }
+    },
+    {
+      "blender": "5.2.1 LTS",
+      "pythonSource": "plugin",
+      "manualPython": false,
+      "pythonVersion": "3.13.0",
+      "sdkVersion": "2.4.1",
+      "plugin": true,
+      "stdioState": "ready",
+      "authRejections": {
+        "http_invalid": 401,
+        "http_missing": 401,
+        "sse_invalid": 401,
+        "sse_missing": 401
+      },
+      "activeClients": [
+        2,
+        1
+      ],
+      "httpClientsAfterDisconnect": 0,
+      "httpReconnectClients": 1,
+      "httpStoppedAlone": true,
+      "addonDisabled": true,
+      "revokeResult": [
+        "FINISHED"
+      ],
+      "firstFrameDelaySecondsAdded": 5.5,
+      "stdioClient": {
+        "server": "partme-blender-mcp",
+        "isError": false,
+        "connected": true,
+        "catalog": {
+          "pages": 4,
+          "schemaDigest": "cd414ed6c72ab2c9767d05f86a421ede04129ce21f668da569dfb325ce663114",
+          "toolCount": 190
+        },
+        "visual": {
+          "bytes": 1207,
+          "imageCount": 1,
+          "isError": false,
+          "mimeType": "image/png"
+        }
+      },
+      "httpClient": {
+        "server": "partme-blender-mcp",
+        "isError": false,
+        "connected": true,
+        "catalog": {
+          "pages": 4,
+          "schemaDigest": "cd414ed6c72ab2c9767d05f86a421ede04129ce21f668da569dfb325ce663114",
+          "toolCount": 190
+        },
+        "visual": {
+          "bytes": 1207,
+          "imageCount": 1,
+          "isError": false,
+          "mimeType": "image/png"
+        },
+        "quality": {
+          "floorIsError": false,
+          "floorPassed": true,
+          "motionIsError": false,
+          "motionPassed": true
+        }
+      },
+      "httpClient2": {
+        "server": "partme-blender-mcp",
+        "isError": false,
+        "connected": true,
+        "catalog": {
+          "pages": 4,
+          "schemaDigest": "cd414ed6c72ab2c9767d05f86a421ede04129ce21f668da569dfb325ce663114",
+          "toolCount": 190
+        },
+        "visual": {
+          "bytes": 1207,
+          "imageCount": 1,
+          "isError": false,
+          "mimeType": "image/png"
+        },
+        "quality": {
+          "floorIsError": false,
+          "floorPassed": true,
+          "motionIsError": false,
+          "motionPassed": true
+        }
+      },
+      "httpReconnectClient": {
+        "server": "partme-blender-mcp",
+        "isError": false,
+        "connected": true,
+        "catalog": {
+          "pages": 4,
+          "schemaDigest": "cd414ed6c72ab2c9767d05f86a421ede04129ce21f668da569dfb325ce663114",
+          "toolCount": 190
+        },
+        "visual": {
+          "bytes": 1207,
+          "imageCount": 1,
+          "isError": false,
+          "mimeType": "image/png"
+        },
+        "quality": {
+          "floorIsError": false,
+          "floorPassed": true,
+          "motionIsError": false,
+          "motionPassed": true
+        }
+      },
+      "sseClient": {
+        "server": "partme-blender-mcp",
+        "isError": false,
+        "connected": true,
+        "catalog": {
+          "pages": 4,
+          "schemaDigest": "cd414ed6c72ab2c9767d05f86a421ede04129ce21f668da569dfb325ce663114",
+          "toolCount": 190
+        },
+        "visual": {
+          "bytes": 1207,
+          "imageCount": 1,
+          "isError": false,
+          "mimeType": "image/png"
+        },
+        "quality": {
+          "floorIsError": false,
+          "floorPassed": true,
+          "motionIsError": false,
+          "motionPassed": true
+        }
+      }
+    },
+    {
+      "blender": "5.2.1 LTS",
+      "pythonSource": "plugin",
+      "manualPython": false,
+      "pythonVersion": "3.13.0",
+      "sdkVersion": "2.4.1",
+      "plugin": false,
+      "stdioState": "ready",
+      "authRejections": {
+        "http_invalid": 401,
+        "http_missing": 401,
+        "sse_invalid": 401,
+        "sse_missing": 401
+      },
+      "activeClients": [
+        2,
+        1
+      ],
+      "httpClientsAfterDisconnect": 0,
+      "httpReconnectClients": 1,
+      "httpStoppedAlone": true,
+      "addonDisabled": true,
+      "revokeResult": [
+        "FINISHED"
+      ],
+      "firstFrameDelaySecondsAdded": 5.5,
+      "stdioClient": {
+        "server": "partme-blender-mcp",
+        "isError": false,
+        "connected": true,
+        "catalog": {
+          "pages": 4,
+          "schemaDigest": "49fd84d355eb16fc520901e6978fecefd2d8bc25fe740a2dc444dbe1bad0ea41",
+          "toolCount": 184
+        },
+        "visual": {
+          "bytes": 1207,
+          "imageCount": 1,
+          "isError": false,
+          "mimeType": "image/png"
+        }
+      },
+      "httpClient": {
+        "server": "partme-blender-mcp",
+        "isError": false,
+        "connected": true,
+        "catalog": {
+          "pages": 4,
+          "schemaDigest": "49fd84d355eb16fc520901e6978fecefd2d8bc25fe740a2dc444dbe1bad0ea41",
+          "toolCount": 184
+        },
+        "visual": {
+          "bytes": 1207,
+          "imageCount": 1,
+          "isError": false,
+          "mimeType": "image/png"
+        },
+        "quality": {
+          "floorIsError": false,
+          "floorPassed": true,
+          "motionIsError": false,
+          "motionPassed": true
+        }
+      },
+      "httpClient2": {
+        "server": "partme-blender-mcp",
+        "isError": false,
+        "connected": true,
+        "catalog": {
+          "pages": 4,
+          "schemaDigest": "49fd84d355eb16fc520901e6978fecefd2d8bc25fe740a2dc444dbe1bad0ea41",
+          "toolCount": 184
+        },
+        "visual": {
+          "bytes": 1207,
+          "imageCount": 1,
+          "isError": false,
+          "mimeType": "image/png"
+        },
+        "quality": {
+          "floorIsError": false,
+          "floorPassed": true,
+          "motionIsError": false,
+          "motionPassed": true
+        }
+      },
+      "httpReconnectClient": {
+        "server": "partme-blender-mcp",
+        "isError": false,
+        "connected": true,
+        "catalog": {
+          "pages": 4,
+          "schemaDigest": "49fd84d355eb16fc520901e6978fecefd2d8bc25fe740a2dc444dbe1bad0ea41",
+          "toolCount": 184
+        },
+        "visual": {
+          "bytes": 1207,
+          "imageCount": 1,
+          "isError": false,
+          "mimeType": "image/png"
+        },
+        "quality": {
+          "floorIsError": false,
+          "floorPassed": true,
+          "motionIsError": false,
+          "motionPassed": true
+        }
+      },
+      "sseClient": {
+        "server": "partme-blender-mcp",
+        "isError": false,
+        "connected": true,
+        "catalog": {
+          "pages": 4,
+          "schemaDigest": "49fd84d355eb16fc520901e6978fecefd2d8bc25fe740a2dc444dbe1bad0ea41",
+          "toolCount": 184
+        },
+        "visual": {
+          "bytes": 1207,
+          "imageCount": 1,
+          "isError": false,
+          "mimeType": "image/png"
+        },
+        "quality": {
+          "floorIsError": false,
+          "floorPassed": true,
+          "motionIsError": false,
+          "motionPassed": true
+        }
+      }
+    }
+  ]
+}

@@ -101,10 +101,16 @@ jobs:
           "$BLENDER_BIN" --background --factory-startup --python-exit-code 1 \
             --python tests/runtime/api_surface_snapshot.py -- "$(pwd)/artifacts/certification"
 
+      - name: Verify read-only camera checks
+        if: startsWith(matrix.version, '5.2.') || startsWith(matrix.version, '5.3.')
+        env:
+          PARTME_BLENDER_BIN: ${{ env.BLENDER_BIN }}
+        run: python tests/runtime/camera_audit_acceptance.py
+
       - name: Build connector package
         shell: bash
         run: |
-          python scripts/package_connector.py \
+          python scripts/package_connector.py --managed \
             "dist/blender-connector-0.3.0-${{ matrix.platform }}.zip"
 
       - uses: actions/upload-artifact@v6

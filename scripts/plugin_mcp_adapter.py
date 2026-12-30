@@ -6,9 +6,12 @@
 
 from __future__ import annotations
 
+import subprocess
 from pathlib import Path
 
 from scripts.auto_setup import run_auto_setup, wait_for_connection
+from scripts.blender_guide import guide_tool, read_guide
+from scripts.camera_audit import CAMERA_TOOL, audit_request
 from scripts.community_bridge import (
     COMMUNITY_COMMANDS,
     PROVIDERS,
@@ -37,7 +40,7 @@ AUTO_SETUP_TOOL = {
         "properties": {
             "outputRoot": {
                 "type": "string",
-                "description": "Approved output directory for AI exports. Defaults to ~/partme/blender/design-outputs.",
+                "description": "Approved output directory for exports. Uses the saved directory, then ~/partme/blender/design-outputs.",
             },
             "launchBlender": {
                 "type": "boolean",
@@ -240,13 +243,28 @@ def _generation_state(payload: dict) -> tuple[str, float | None, str]:
     return state, progress, stage
 
 
-def build_plugin_adapter(base_adapter_cls, *, plugin_root: Path | None = None, **kwargs):
+def build_plugin_adapter(base_adapter_cls, *, plugin_root: Path | None = None,
+                         audit_root: Path | None = None, **kwargs):
     """Return a subclass instance of the vendored McpAdapter with blender_auto_setup added."""
 
     plugin_root = Path(plugin_root or Path(__file__).resolve().parents[1]).resolve()
 
     class PluginMcpAdapter(base_adapter_cls):
         _plugin_root = plugin_root
+
+        def _active_bridge(self):
+            bridge = super()._active_bridge()
+            # 插件使用显式超时，仅为截图及并发状态检查
+            # 留出主线程 30 秒执行及传输时间，不改写宿主注入的发送器。
+            if type(bridge).__module__ == "partme_blender_mcp.harness.mcp_adapter":
+                from partme_blender_mcp.harness.transport import send_request
+                if getattr(bridge, "sender", None) is send_request:
+                    def send(endpoint, token, payload):
+                        if payload.get("command") in {"scene.screenshot", "session.status"}:
+                            return send_request(endpoint, token, payload, timeout=35.0)
+                        return send_request(endpoint, token, payload)
+                    bridge.sender = send
+            return bridge
 
         def _provider_task_control(self, payload: dict):
             """Best-effort bridge to the runtime task protocol; old runtimes keep working."""
@@ -326,9 +344,15 @@ def build_plugin_adapter(base_adapter_cls, *, plugin_root: Path | None = None, *
         def list_tools(self, *, cursor: str | None = None, limit: int = 50) -> dict:
             catalog = list(self.tools)
             known = {tool.get("name") for tool in catalog}
+            try:
+                guide = [guide_tool(self._plugin_root)]
+            except (OSError, ValueError):
+                guide = []  # 资料索引缺失不应阻断原有 MCP 操作。
+            if audit_root is not None:
+                guide.append(CAMERA_TOOL)
             catalog.extend(dict(extra) for extra in (
                 AUTO_SETUP_TOOL, COMMUNITY_STATUS_TOOL, COMMUNITY_CALL_TOOL, PROVIDER_TASKS_TOOL,
-                PROVIDER_STAGE_TOOL,
+                PROVIDER_STAGE_TOOL, *guide,
             )
                            if extra["name"] not in known)
             if cursor is None:
@@ -347,6 +371,21 @@ def build_plugin_adapter(base_adapter_cls, *, plugin_root: Path | None = None, *
             return result
 
         def call_tool(self, name: str, arguments: dict | None):
+            if name == CAMERA_TOOL["name"]:
+                if audit_root is None:
+                    return self._error(_mcp_error("AUDIT_DISABLED", "No local audit directory configured"))
+                try:
+                    return self._result(audit_request(audit_root, arguments))
+                except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError) as error:
+                    return self._error(_mcp_error("AUDIT_FAILED", str(error)))
+            if name == "blender_skill_guide":
+                if not isinstance(arguments, dict) or set(arguments) - {"topic", "reference"}:
+                    return self._error(_mcp_error("INVALID_ARGUMENT", "expected topic and optional reference"))
+                try:
+                    return self._result(read_guide(self._plugin_root, arguments.get("topic"),
+                                                   arguments.get("reference")))
+                except (OSError, ValueError, KeyError, RuntimeError) as error:
+                    return self._error(_mcp_error("GUIDE_UNAVAILABLE", str(error)))
             if name == AUTO_SETUP_TOOL["name"]:
                 arguments = dict(arguments or {})
                 unknown = sorted(set(arguments) - set(AUTO_SETUP_TOOL["inputSchema"]["properties"]))

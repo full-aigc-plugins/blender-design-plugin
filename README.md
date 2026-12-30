@@ -2,7 +2,7 @@
 
 > 建模、绑定、材质、动画、渲染与导出
 
-**版本**：0.14.1 · **许可证**：Apache-2.0 · **技能**：38 个
+**版本**：0.19.0 · **许可证**：Apache-2.0 · **技能**：38 个
 
 [English](README.en.md) · [安装](#安装) · [快速开始](#快速开始) · [项目结构](#项目结构)
 
@@ -47,7 +47,7 @@ Blender（三维建模） 技能（检查 → 计划 → 执行 → 核验）
 宿主 / Agent
    │  调用技能
    ▼
-skills/blender-design-*  ──►  MCP 服务 / 固定 CLI
+skills/blender-*  ──►  MCP 服务 / 固定 CLI
                               │
                               ▼
                      目标系统 / 仓库
@@ -87,6 +87,62 @@ codex plugin add blender-design@full-aigc-plugins
 3. 执行一次有界变更。
 4. 回读目标状态、日志和关键指标。
 5. 保存证据；失败时按回退路径恢复。
+
+## 自动配置 MCP 运行环境
+
+首次启动插件会优先复用已有的兼容环境。通过 `blender_auto_setup` 安装本版配套 Add-on 后，打开 Blender 的 **PartMe MCP → 接入**，将 MCP Python 留空即可。本版使用与 Runtime 同版的 0.7.0-rc.3 上游发行包。若 Blender 仍运行 rc.2，请先保存工程，升级配套 Add-on 并重启 Blender。
+
+- **重新检测** 只检查环境。面板显示来源、Python 和 SDK 版本，保留可用的手动路径。
+- **一键修复** 先查找可复用环境。缺少依赖时，修复或插件首次启动会联网创建用户专用虚拟环境，验证成功后才启用。系统 Python 和 Blender 内置 Python 保持原样。如果机器上没有 Python 3.11–3.13，先安装其中一个版本再检测。
+- 本地 stdio 无需开启远程服务。需要远程接入时，先配置鉴权，再分别开启 Streamable HTTP 或 SSE。
+
+插件检查官方 MCP SDK `>=2.2,<3` 和对应的腾讯云依赖。可在插件目录执行 `node scripts/mcp_bootstrap.mjs --bootstrap-status` 做离线检查，或执行 `node scripts/mcp_bootstrap.mjs --repair` 主动修复。配套包由 `runtime.lock.json` 的 `managedAddon` 锁定，可用 `python3 scripts/package_connector.py --managed /tmp/partme-addon.zip` 导出。见[真实 Blender 验收结果](docs/verification/mcp-environment.md)。
+
+### 升级后保留执行设置
+
+0.19.0 的配套包使用 Blender 用户配置目录中的 `partme_blender_mcp_settings.json`。输出目录、素材目录、执行模式、素材策略和代理模型选项会在升级后恢复。`blender_auto_setup` 优先使用明确传入的 `outputRoot` 或环境变量 `PARTME_BLENDER_OUTPUT_ROOT`，其次使用已保存目录，首次使用才默认选择 `~/partme/blender/design-outputs`。指定输出目录不会改变只读模式。
+
+正常前台启动默认开启本地 MCP。可在 **偏好设置 → 插件 → PartMe Blender MCP** 关闭自动启动。失效的旧托管缓存会自动跳过，手动指定的路径仍保留。后台运行或直接打开已有工程时需手动连接。详见[升级与连接实测](docs/verification/settings-upgrade.md)。
+
+## 按需查阅 Blender 专业技能
+
+`blender-use` 在制作和验收时按当前步骤选择一个专题。例如“检查商品旋转 48 帧时是否始终留出右侧 35% 的文案区”对应 `camera-framing`。“角色 GLB 在重导入后手肘错位”对应 `export-pipelines`，还可继续查阅 `verify-delivery.md`。无需另装 EL4CTEO 插件。只查连接状态或恢复会话时无需读取专业资料。
+
+38 个对外技能中，24 个来自自有技能仓，14 个随插件维护。另有 [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) 的 28 个只读专题，包含原始参考资料和脚本，独立存放在 `vendor/upstream/`。同名的角色绑定和模拟技能不会覆盖现有入口。查看[专题与本地技能对照表](config/upstream-skill-routing.json)。
+
+MCP 工具 `blender_skill_guide` 一次读取一个已校验文档，参数为 `topic` 及可选的 `reference`。无需连接 Blender。宿主没自动选中专题时，可以说“按本地 Blender 专业指南核对”，也可以从插件根目录运行以下命令。
+
+```bash
+python3 scripts/blender_guide.py --list
+python3 scripts/blender_guide.py --topic camera-framing
+python3 scripts/blender_guide.py --topic export-pipelines --reference verify-delivery.md
+```
+
+## 检查已保存的动画构图
+
+仅适用于 Blender 5.2 或 5.3、指定的已保存工程、现有相机和网格。关闭自动执行，在独立后台进程按求值后的顶点逐帧投影。示例使用左下角为原点，依次指定左、下、右、上边界。右边界 0.65 表示右侧留出 35%。
+
+```bash
+python3 scripts/camera_audit.py --blend /absolute/shot.blend --camera Campaign \
+  --objects Product --start 1 --end 48 --safe 0.05 0.10 0.65 0.95
+```
+
+- 默认自动查找 Blender。可通过 `PARTME_BLENDER_BIN` 指定可执行文件。
+- 本地 stdio MCP 仅在启动端设置 `PARTME_BLENDER_AUDIT_ROOT` 为获准工程目录的绝对路径时开放 `blender_camera_audit`。传入相对此目录的 `blend`、`objects` 数组、`camera`、`start`、`end`、`safe` 数组及可选的 `min_fill`。禁止越界路径、符号链接跳转及保存参数。远程服务不提供此工具。
+- CLI 返回 0 表示通过，3 表示成功测量但未达标，其他错误表示未验证。查看 `pass`、`failed_count`、前 20 条 `failures` 和 `tightest_frames`。本检查不证明无遮挡、无镜头切换或最终渲染视觉合格。未保存的修改请使用 Connector。
+- 上游 45 个工具随快照保留。本版仅适配 `camera_frame` 的检查模式。其余脚本示例不能授予执行权限，MCP 事务、接管和导出约束照常生效。
+
+本地实测覆盖 Codex、Claude Code 和 Blender 5.2.1，详见[触发与构图验收](docs/verification/el4cteo-skills.md)。
+
+### 来源更新
+
+[锁文件](skills.lock.json) 记录两个来源的版本、提交和摘要。只在插件侧维护映射和适配。禁止手改快照或向其中写入缓存。日常使用不拉取上游。同步任务检测新的稳定版本，核验后提交待审 PR。许可或专题集合变化时需单独复核。回退时一起恢复前一版本的快照、锁文件与适配。
+
+```bash
+python3 scripts/vendor/skill_vendor.py check --offline
+python3 scripts/vendor/skill_vendor.py check
+python3 tests/runtime/camera_audit_acceptance.py
+```
 
 ## 配置
 

@@ -12,9 +12,9 @@ Two layers, both needed:
 
 import json
 import os
+import re
 import shutil
 import struct
-import re
 import subprocess
 import sys
 import tempfile
@@ -237,7 +237,7 @@ class TestStructureLegalAndAssets(unittest.TestCase):
 
     def test_third_party_notices_disclose_pinned_partme_runtime(self) -> None:
         text = (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
-        self.assertIn("PartMe Blender MCP 0.7.0-rc.2", text)
+        self.assertIn("PartMe Blender MCP 0.7.0-rc.3", text)
         self.assertIn("runtime.lock.json", text)
         self.assertNotIn("jimeng_blender_uploader", text)
 
@@ -285,6 +285,14 @@ class TestValidatorRejectsDefects(unittest.TestCase):
     def _rejects(self):
         self.assertNotEqual(validate_main(str(self.repo)), 0)
 
+    def test_rejects_changed_or_missing_guide_sources(self):
+        (self.repo / "vendor/upstream/el4cteo-blender-skills/skills/blender-core/SKILL.md").unlink()
+        self._rejects()
+
+    def test_rejects_missing_topic_mapping(self):
+        self._mutate(self.repo / "config/upstream-skill-routing.json", lambda data: data.pop("simulation"))
+        self._rejects()
+
     def test_rejects_name_with_space(self):
         self._mutate(self.manifest, lambda d: d.update(name="Blender Design"))
         self._rejects()
@@ -326,7 +334,7 @@ class TestValidatorRejectsDefects(unittest.TestCase):
         self._rejects()
 
     def test_rejects_corrupt_pinned_partme_runtime(self):
-        target = self.repo / "vendor/partme-blender-mcp-runtime-0.7.0-rc.2.zip"
+        target = self.repo / "vendor/partme-blender-mcp-runtime-0.7.0-rc.3.zip"
         target.write_bytes(target.read_bytes() + b"corrupt")
         self._rejects()
 

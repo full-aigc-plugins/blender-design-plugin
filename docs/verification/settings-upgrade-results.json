@@ -1,0 +1,349 @@
+{
+  "date": "2026-12-29",
+  "system": "macOS 27.2.1 arm64",
+  "pluginVersion": "0.19.0",
+  "managedAddon": {
+    "path": "vendor/partme-blender-mcp-addon-0.7.0-rc.2+environment.2.zip",
+    "source": "blender-mcp/scripts/package_release.py#addon_entries",
+    "sha256": "719b87b468a8f803fd9f5e5b4e2a75ed4718f8a626d17575846b65a2b7f53395"
+  },
+  "config": "isolated",
+  "foreground": {
+    "upgrade": {
+      "blender": "5.2.1 LTS",
+      "foreground": true,
+      "remoteOff": true,
+      "preferencesRetained": true,
+      "oneShot": true,
+      "autoStarted": true,
+      "probe": true,
+      "source": "system",
+      "python": "3.13.0",
+      "sdk": "1.30.0",
+      "outputRoot": true,
+      "assetRoots": true,
+      "mode": true,
+      "strategy": true,
+      "allowProxies": true,
+      "descriptor": true,
+      "scene": true,
+      "directories": true,
+      "file": true,
+      "unchangedFile": true,
+      "noDuplicate": true,
+      "applied": true,
+      "revoked": true
+    },
+    "restart": {
+      "blender": "5.2.1 LTS",
+      "foreground": true,
+      "remoteOff": true,
+      "preferencesRetained": true,
+      "oneShot": true,
+      "autoStarted": true,
+      "probe": true,
+      "source": "system",
+      "python": "3.13.0",
+      "sdk": "1.30.0",
+      "outputRoot": true,
+      "assetRoots": true,
+      "mode": true,
+      "strategy": true,
+      "allowProxies": true,
+      "descriptor": true,
+      "scene": true,
+      "directories": true,
+      "file": true
+    },
+    "early": {
+      "blender": "5.2.1 LTS",
+      "foreground": true,
+      "remoteOff": true,
+      "preferencesRetained": true,
+      "oneShot": true,
+      "inactive": true
+    },
+    "corrupt": {
+      "blender": "5.2.1 LTS",
+      "foreground": true,
+      "remoteOff": true,
+      "preferencesRetained": true,
+      "oneShot": true,
+      "inactive": true,
+      "invalidRetained": true
+    },
+    "default": {
+      "blender": "5.2.1 LTS",
+      "foreground": true,
+      "remoteOff": true,
+      "preferencesRetained": true,
+      "oneShot": true,
+      "autoStarted": true,
+      "probe": true,
+      "source": "system",
+      "python": "3.13.0",
+      "sdk": "1.30.0",
+      "outputRoot": true,
+      "assetRoots": true,
+      "mode": true,
+      "strategy": true,
+      "allowProxies": true,
+      "descriptor": true,
+      "scene": true,
+      "directories": true,
+      "file": true
+    },
+    "auto": {
+      "blender": "5.2.1 LTS",
+      "foreground": true,
+      "remoteOff": true,
+      "preferencesRetained": true,
+      "oneShot": true,
+      "autoStarted": true,
+      "probe": true,
+      "source": "environment",
+      "python": "3.13.0",
+      "sdk": "2.4.1",
+      "outputRoot": true,
+      "assetRoots": true,
+      "mode": true,
+      "strategy": true,
+      "allowProxies": true,
+      "descriptor": true,
+      "scene": true,
+      "directories": true,
+      "file": true
+    },
+    "override": {
+      "blender": "5.2.1 LTS",
+      "foreground": true,
+      "remoteOff": true,
+      "preferencesRetained": true,
+      "oneShot": true,
+      "autoStarted": true,
+      "probe": true,
+      "source": "environment",
+      "python": "3.13.0",
+      "sdk": "2.4.1",
+      "outputRoot": true,
+      "assetRoots": true,
+      "mode": true,
+      "strategy": true,
+      "allowProxies": true,
+      "descriptor": true,
+      "scene": true,
+      "directories": true,
+      "file": true
+    },
+    "second": {
+      "blender": "5.2.1 LTS",
+      "foreground": true,
+      "remoteOff": true,
+      "preferencesRetained": true,
+      "oneShot": true,
+      "autoStarted": true,
+      "probe": true,
+      "source": "plugin",
+      "python": "3.13.0",
+      "sdk": "2.4.1",
+      "outputRoot": true,
+      "assetRoots": true,
+      "mode": true,
+      "strategy": true,
+      "allowProxies": true,
+      "descriptor": true,
+      "scene": true,
+      "directories": true,
+      "file": true
+    },
+    "optout": {
+      "blender": "5.2.1 LTS",
+      "foreground": true,
+      "remoteOff": true,
+      "preferencesRetained": true,
+      "oneShot": true,
+      "inactive": true,
+      "restoredWhileDisabled": true
+    },
+    "changefile": {
+      "blender": "5.2.1 LTS",
+      "foreground": true,
+      "remoteOff": true,
+      "preferencesRetained": true,
+      "oneShot": true,
+      "autoStarted": true,
+      "probe": true,
+      "source": "plugin",
+      "python": "3.13.0",
+      "sdk": "2.4.1",
+      "outputRoot": true,
+      "assetRoots": true,
+      "mode": true,
+      "strategy": true,
+      "allowProxies": true,
+      "descriptor": true,
+      "scene": true,
+      "directories": true,
+      "file": true,
+      "revokedOnLoad": true
+    },
+    "open": {
+      "blender": "5.2.1 LTS",
+      "foreground": true,
+      "remoteOff": true,
+      "preferencesRetained": true,
+      "oneShot": true,
+      "inactive": true,
+      "hasFile": true
+    },
+    "reinstall": {
+      "blender": "5.2.1 LTS",
+      "foreground": true,
+      "remoteOff": true,
+      "preferencesRetained": true,
+      "oneShot": true,
+      "autoStarted": true,
+      "probe": true,
+      "source": "plugin",
+      "python": "3.13.0",
+      "sdk": "2.4.1",
+      "outputRoot": true,
+      "assetRoots": true,
+      "mode": true,
+      "strategy": true,
+      "allowProxies": true,
+      "descriptor": true,
+      "scene": true,
+      "directories": true,
+      "file": true,
+      "revokedOnLoad": true
+    }
+  },
+  "transportScope": "loopback",
+  "transports": {
+    "native": {
+      "blender": "5.2.1 LTS",
+      "pythonVersion": "3.13.0",
+      "sdkVersion": "1.30.0",
+      "pythonSource": "system",
+      "staleManagedPaths": true,
+      "manualPython": false,
+      "activeClients": [
+        2,
+        1
+      ],
+      "authRejections": {
+        "http_invalid": 401,
+        "http_missing": 401,
+        "sse_invalid": 401,
+        "sse_missing": 401
+      },
+      "httpClientsAfterDisconnect": 0,
+      "httpReconnectClients": 1,
+      "httpStoppedAlone": true,
+      "sseStop": [
+        "FINISHED"
+      ],
+      "addonDisabled": true,
+      "revokeResult": [
+        "FINISHED"
+      ],
+      "tlsEnabled": false,
+      "catalog": {
+        "pages": 4,
+        "schemaDigest": "49fd84d355eb16fc520901e6978fecefd2d8bc25fe740a2dc444dbe1bad0ea41",
+        "toolCount": 184
+      },
+      "stdioClient": {
+        "connected": true,
+        "screenshotBytes": 1207,
+        "mimeType": "image/png"
+      },
+      "httpClient": {
+        "connected": true,
+        "screenshotBytes": 1207,
+        "mimeType": "image/png"
+      },
+      "httpClient2": {
+        "connected": true,
+        "screenshotBytes": 1207,
+        "mimeType": "image/png"
+      },
+      "httpReconnectClient": {
+        "connected": true,
+        "screenshotBytes": 1207,
+        "mimeType": "image/png"
+      },
+      "sseClient": {
+        "connected": true,
+        "screenshotBytes": 1207,
+        "mimeType": "image/png"
+      }
+    },
+    "plugin": {
+      "blender": "5.2.1 LTS",
+      "pythonVersion": "3.13.0",
+      "sdkVersion": "2.4.1",
+      "pythonSource": "plugin",
+      "staleManagedPaths": true,
+      "manualPython": false,
+      "activeClients": [
+        2,
+        1
+      ],
+      "authRejections": {
+        "http_invalid": 401,
+        "http_missing": 401,
+        "sse_invalid": 401,
+        "sse_missing": 401
+      },
+      "httpClientsAfterDisconnect": 0,
+      "httpReconnectClients": 1,
+      "httpStoppedAlone": true,
+      "sseStop": [
+        "FINISHED"
+      ],
+      "addonDisabled": true,
+      "revokeResult": [
+        "FINISHED"
+      ],
+      "tlsEnabled": false,
+      "catalog": {
+        "pages": 4,
+        "schemaDigest": "71aa8b38e6b0595a8366472e3932901b7844ac7de5047239110b55d6a4c89b55",
+        "toolCount": 190
+      },
+      "stdioClient": {
+        "connected": true,
+        "screenshotBytes": 1207,
+        "mimeType": "image/png"
+      },
+      "httpClient": {
+        "connected": true,
+        "screenshotBytes": 1207,
+        "mimeType": "image/png"
+      },
+      "httpClient2": {
+        "connected": true,
+        "screenshotBytes": 1207,
+        "mimeType": "image/png"
+      },
+      "httpReconnectClient": {
+        "connected": true,
+        "screenshotBytes": 1207,
+        "mimeType": "image/png"
+      },
+      "sseClient": {
+        "connected": true,
+        "screenshotBytes": 1207,
+        "mimeType": "image/png"
+      }
+    }
+  },
+  "reinstallation": {
+    "sameSettingsBytes": true,
+    "sameModificationTime": true,
+    "invalidManualOverridesPreserved": true,
+    "invalidManualOverridesReportedUnavailable": true
+  }
+}

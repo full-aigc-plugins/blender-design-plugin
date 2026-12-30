@@ -4,7 +4,10 @@ Read this only when a request spans multiple Blender domains or when a command a
 
 ## Naming rule
 
-Every Skill uses `blender-design-<clear-action-or-domain>`, lowercase ASCII and hyphens. The folder and frontmatter name must match. Lifecycle names (`use`, `managed`, `connector`, `inspect`, `preview`, `export`, `recover`) follow the same convention used by the Codex Maya and Dreamina 3D plugins.
+Use actual folder and frontmatter names, e.g. `blender-cinematography` for camera work.
+The table omits the `blender-` prefix. For professional decisions, select one supplemental topic
+from `config/upstream-skill-routing.json` through `blender_skill_guide`. This is a separate
+namespace, including for `character-rigging` and `simulation`. The local Skill owns execution.
 
 ## Routing matrix
 

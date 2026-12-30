@@ -39,6 +39,10 @@ import sys
 import tempfile
 from pathlib import Path
 
+EXTERNAL = "el4cteo-blender-skills"
+EXTERNAL_REPO = "https://github.com/EL4CTEO/blender-skills.git"
+EXTERNAL_DEST = "vendor/upstream/el4cteo-blender-skills/skills/"
+STABLE = re.compile(r"v(\d+)\.(\d+)\.(\d+)")
 SKILL_NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 
@@ -49,7 +53,10 @@ def fail(message: str) -> None:
 def hash_skill_dir(skill_dir: Path) -> str:
     """Deterministic digest over every file in a skill directory."""
     digest = hashlib.sha256()
-    files = sorted(p for p in skill_dir.rglob("*") if p.is_file())
+    paths = list(skill_dir.rglob("*"))
+    if skill_dir.is_symlink() or any(p.is_symlink() for p in paths):
+        raise RuntimeError(f"linked files are not allowed: {skill_dir}")
+    files = sorted(p for p in paths if p.is_file())
     for path in files:
         rel = path.relative_to(skill_dir).as_posix()
         digest.update(rel.encode("utf-8"))
@@ -90,7 +97,7 @@ def fetch_checkout(repo: str, ref: str, workdir: Path) -> Path:
         check=True,
     )
     subprocess.run(
-        ["git", "-C", str(checkout), "checkout", "--quiet", "--detach", "FETCH_HEAD"],
+        ["git", "-C", str(checkout), "-c", "core.autocrlf=false", "checkout", "--quiet", "--detach", "FETCH_HEAD"],
         check=True,
     )
     head = subprocess.run(
@@ -110,66 +117,147 @@ def load_lock(path: Path) -> dict:
 
 def validate_source(source: dict, root: Path) -> Path:
     for key in ("package", "repo", "ref", "skills", "dest"):
-        if key not in source:
+        if not source.get(key):
             raise RuntimeError(f"source {source.get('package', '?')}: missing key '{key}'")
+    package = source["package"]
+    if not SKILL_NAME_RE.fullmatch(package):
+        raise RuntimeError(f"illegal package name: {package}")
     for name in source["skills"]:
-        if not SKILL_NAME_RE.match(name):
-            raise RuntimeError(f"{source['package']}: illegal skill name '{name}'")
-    dest = (root / source["dest"]).resolve()
-    if root not in dest.parents and dest != root:
-        raise RuntimeError(f"{source['package']}: dest escapes repository root")
+        if not SKILL_NAME_RE.fullmatch(name):
+            raise RuntimeError(f"{package}: illegal skill name '{name}'")
+    if package == EXTERNAL:
+        if (source["dest"] != EXTERNAL_DEST or source["repo"] != EXTERNAL_REPO
+                or source.get("license", {}).get("spdx") != "MIT"
+                or not STABLE.fullmatch(source["ref"])):
+            raise RuntimeError("invalid EL4CTEO source, release, license or destination")
+    elif source["dest"].rstrip("/") != "skills":
+        raise RuntimeError(f"{package}: unexpected destination")
+    dest = root / source["dest"]
+    if dest.resolve() != dest:
+        raise RuntimeError(f"{package}: destination contains a link")
     return dest
 
 
+def sources(lock: dict, root: Path):
+    packages, targets = set(), set()
+    for source in lock["sources"]:
+        dest = validate_source(source, root)
+        package = source["package"]
+        if package in packages:
+            raise RuntimeError(f"duplicate source: {package}")
+        packages.add(package)
+        for name in source["skills"]:
+            target = dest / name
+            if target in targets or target.is_symlink():
+                raise RuntimeError(f"conflicting or linked skill: {target}")
+            targets.add(target)
+        yield source, dest
+
+
 def source_checkout(source: dict, overrides: dict, workdir: Path) -> tuple[Path, str]:
-    """Return (checkout_path, resolved_sha) for one source."""
     package = source["package"]
     if package in overrides:
-        local = Path(overrides[package]).resolve()
-        if not local.is_dir():
-            raise RuntimeError(f"{package}: --source-path '{local}' is not a directory")
-        sha = subprocess.run(
-            ["git", "-C", str(local), "rev-parse", "HEAD"],
-            check=True, capture_output=True, text=True,
-        ).stdout.strip()
-        print(f"using local override for {package}: {local} @ {sha}")
-        return local, sha
-    sha = resolve_ref(source["repo"], source["ref"])
-    return fetch_checkout(source["repo"], source["ref"], workdir / package), sha
+        checkout = Path(overrides[package]).resolve()
+        expected = None
+    else:
+        expected = resolve_ref(source["repo"], source["ref"])
+        checkout = fetch_checkout(source["repo"], source["ref"], workdir / package)
+    head = subprocess.run(["git", "-C", str(checkout), "rev-parse", "HEAD"],
+                          check=True, capture_output=True, text=True).stdout.strip()
+    if expected and head != expected:
+        raise RuntimeError(f"{package}: fetched HEAD differs from resolved ref")
+    if package == EXTERNAL and package in overrides:
+        dirty = subprocess.check_output(["git", "-C", str(checkout), "status", "--porcelain",
+                                         "--ignored", "--", "skills", "LICENSE"])
+        if dirty:
+            raise RuntimeError("local EL4CTEO override contains uncommitted files")
+    return checkout, head
 
 
-def cmd_update(lock_path: Path, overrides: dict) -> int:
+def license_digest(path: Path) -> str:
+    if path.is_symlink() or not path.is_file() or not path.read_bytes().startswith(b"MIT License"):
+        raise RuntimeError(f"missing or unexpected license: {path}")
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def snapshot(source: dict, directory: Path) -> dict:
+    if directory.is_symlink() or not directory.is_dir():
+        raise RuntimeError(f"missing or linked directory: {directory}")
+    if source["package"] == EXTERNAL and set(source["skills"]) != {p.name for p in directory.iterdir()}:
+        raise RuntimeError("EL4CTEO skill inventory differs from lock, review routing before updating")
+    digests = {}
+    for name in source["skills"]:
+        path = directory / name
+        if not (path / "SKILL.md").is_file():
+            raise RuntimeError(f"skill {name} is missing from the tree: {directory}")
+        digests[name] = hash_skill_dir(path)
+    return digests
+
+
+def check_contents(source: dict, directory: Path):
+    if (source["package"] == EXTERNAL
+            and license_digest(directory.parent / "LICENSE") != source["license"].get("sha256")):
+        raise RuntimeError("EL4CTEO license differs from lock")
+    actual = snapshot(source, directory)
+    if actual != source.get("sha256"):
+        changed = [n for n, digest in actual.items() if digest != source.get("sha256", {}).get(n)]
+        raise RuntimeError(f"{source['package']}: content differs from the lockfile digest: {changed}")
+
+
+def newer_release(current: str, candidate: dict) -> str | None:
+    """Only stable GitHub releases can change the reviewed EL4CTEO tag."""
+    tag = candidate.get("tag_name", "")
+    old, new = STABLE.fullmatch(current), STABLE.fullmatch(tag)
+    if (old and new and not (candidate.get("draft") or candidate.get("prerelease"))
+            and tuple(map(int, new.groups())) > tuple(map(int, old.groups()))):
+        return tag
+    return None
+
+
+def cmd_update(lock_path: Path, overrides: dict, *, candidate: dict | None = None) -> int:
     root = lock_path.parent
     lock = load_lock(lock_path)
-    errors = 0
+    # 在替换任何目录前校验两个来源，先准备好全部变更。
+    inputs = list(sources(lock, root))
     with tempfile.TemporaryDirectory(prefix="skill-vendor-") as tmp:
-        for source in lock["sources"]:
-            dest = validate_source(source, root)
-            try:
-                checkout, sha = source_checkout(source, overrides, Path(tmp))
-            except (RuntimeError, subprocess.CalledProcessError) as exc:
-                fail(f"{source['package']}: {exc}")
-                errors += 1
-                continue
+        changes = []
+        for source, dest in inputs:
+            external = source["package"] == EXTERNAL
+            release = newer_release(source["ref"], candidate) if external and candidate else None
+            if release:
+                source["ref"] = release
+                validate_source(source, root)
+            checkout, sha = source_checkout(source, overrides, Path(tmp))
+            if external:
+                if not release and source.get("sha") and source["sha"] != sha:
+                    raise RuntimeError("EL4CTEO tag moved, refusing to change the locked commit")
+                license_path = checkout / "LICENSE"
+                digest = license_digest(license_path)
+                if source["license"].get("sha256", digest) != digest:
+                    raise RuntimeError("EL4CTEO license changed, manual review required")
+                source["license"]["sha256"] = digest
+                if (dest.parent / "LICENSE").is_symlink():
+                    raise RuntimeError("linked license destination")
+                changes.append((license_path, dest.parent / "LICENSE"))
             source["sha"] = sha
-            digests = {}
-            for name in source["skills"]:
-                src = checkout / "skills" / name
-                if not (src / "SKILL.md").is_file():
-                    fail(f"{source['package']}: skills/{name}/SKILL.md not found at {source['ref']}")
-                    errors += 1
-                    continue
+            source["sha256"] = snapshot(source, checkout / "skills")
+            for name, digest in source["sha256"].items():
                 target = dest / name
+                if target.is_dir() and hash_skill_dir(target) == digest:
+                    continue
+                changes.append((checkout / "skills" / name, target))
+
+        for src, target in changes:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if src.is_file():
+                shutil.copyfile(src, target)
+            else:
                 if target.exists():
                     shutil.rmtree(target)
-                target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copytree(src, target)
-                digests[name] = hash_skill_dir(target)
-            source["sha256"] = digests
-            print(f"{source['package']}: vendored {len(digests)} skills at {sha[:12]}")
-    if errors:
-        return 1
-    lock_path.write_text(json.dumps(lock, indent=2, ensure_ascii=False) + "\n")
+        for source, dest in inputs:
+            check_contents(source, dest)
+        lock_path.write_text(json.dumps(lock, indent=2, ensure_ascii=False) + "\n")
     print(f"lockfile updated: {lock_path}")
     return 0
 
@@ -177,46 +265,14 @@ def cmd_update(lock_path: Path, overrides: dict) -> int:
 def cmd_check(lock_path: Path, offline: bool, overrides: dict) -> int:
     root = lock_path.parent
     lock = load_lock(lock_path)
-    errors = 0
     with tempfile.TemporaryDirectory(prefix="skill-vendor-") as tmp:
-        for source in lock["sources"]:
-            package = source["package"]
-            dest = validate_source(source, root)
-            locked = source.get("sha256", {})
-            for name in source["skills"]:
-                target = dest / name
-                if not (target / "SKILL.md").is_file():
-                    fail(f"{package}: managed skill skills/{name} is missing from the tree")
-                    errors += 1
-                    continue
-                actual = hash_skill_dir(target)
-                if actual != locked.get(name):
-                    fail(f"{package}: skills/{name} content differs from the lockfile digest")
-                    errors += 1
-            if offline:
-                continue
-            try:
+        for source, dest in sources(lock, root):
+            check_contents(source, dest)
+            if not offline:
                 checkout, sha = source_checkout(source, overrides, Path(tmp))
-            except (RuntimeError, subprocess.CalledProcessError) as exc:
-                fail(f"{package}: {exc}")
-                errors += 1
-                continue
-            if sha != source.get("sha"):
-                fail(f"{package}: {source['ref']} moved to {sha[:12]} "
-                     f"(locked at {str(source.get('sha'))[:12]}); run update")
-                errors += 1
-                continue
-            for name in source["skills"]:
-                src = checkout / "skills" / name
-                if not (src / "SKILL.md").is_file():
-                    fail(f"{package}: skills/{name} missing upstream")
-                    errors += 1
-                    continue
-                if hash_skill_dir(src) != locked.get(name):
-                    fail(f"{package}: skills/{name} upstream content differs from the lockfile")
-                    errors += 1
-    if errors:
-        return 1
+                if sha != source.get("sha"):
+                    raise RuntimeError(f"{source['package']}: {source['ref']} moved to {sha[:12]}")
+                check_contents(source, checkout / "skills")
     print("skill vendor check: all managed skills match the lockfile" +
           (" (offline)" if offline else ""))
     return 0
@@ -238,6 +294,8 @@ def main() -> int:
     parser.add_argument("command", choices=("update", "check"))
     parser.add_argument("--lock", default="skills.lock.json",
                         help="path to the lockfile (default: skills.lock.json)")
+    parser.add_argument("--release-json", type=Path,
+                        help="update only: latest GitHub release metadata for EL4CTEO")
     parser.add_argument("--offline", action="store_true",
                         help="check only the in-tree snapshot, skip upstream resolution")
     parser.add_argument("--source-path", action="append", default=[],
@@ -250,9 +308,10 @@ def main() -> int:
     overrides = parse_overrides(args.source_path)
     try:
         if args.command == "update":
-            return cmd_update(lock_path, overrides)
+            candidate = json.loads(args.release_json.read_text()) if args.release_json else None
+            return cmd_update(lock_path, overrides, candidate=candidate)
         return cmd_check(lock_path, args.offline, overrides)
-    except (RuntimeError, subprocess.CalledProcessError) as exc:
+    except (RuntimeError, OSError, ValueError, subprocess.CalledProcessError) as exc:
         fail(str(exc))
         return 1
 

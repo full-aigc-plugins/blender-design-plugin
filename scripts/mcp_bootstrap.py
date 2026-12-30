@@ -1,26 +1,30 @@
 #!/usr/bin/env python3
 """Provision and launch the pinned official-SDK PartMe Blender MCP runtime.
 
-The plugin manifests may be started by an arbitrary host Python.  The published
-runtime, however, requires Python 3.11-3.13 and the official ``mcp`` package.
-This bootstrap verifies the vendored release archive, creates one versioned user
-venv on first use, and then replaces itself with the real MCP server process.
+Reuse a compatible SDK or create a private versioned environment on first use.
+Only the verified archive supplies the runtime. --bootstrap-status is read-only.
 All diagnostics go to stderr because stdout belongs exclusively to MCP stdio.
 """
 
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 import os
 import shutil
 import subprocess
 import sys
-import tempfile
 import time
+import zipimport
 from pathlib import Path
 
 PLUGIN_ROOT = Path(__file__).resolve().parents[1]
+if __name__ == "__main__":
+    sys.path.insert(0, str(PLUGIN_ROOT))
+
+from scripts.partme_runtime import RuntimeIntegrationError, locked_artifact
+
 SUPPORTED_MIN = (3, 11)
 SUPPORTED_MAX = (3, 14)
 LOCK_TIMEOUT_SECONDS = 180
@@ -53,17 +57,20 @@ def _load_lock(plugin_root: Path) -> tuple[dict, Path, str]:
     return lock, archive, digest
 
 
+def _environment(plugin_root=PLUGIN_ROOT):
+    """从已校验的配套 Add-on 读取同一份标准库模块，不导入 bpy。"""
+    path, _ = locked_artifact(Path(plugin_root), "managedAddon")
+    loader = zipimport.zipimporter(str(path / "partme_blender_mcp"))
+    spec = loader.find_spec("mcp_environment")
+    if spec is None:
+        raise BootstrapError("managed Add-on has no environment detector")
+    module = importlib.util.module_from_spec(spec)
+    loader.exec_module(module)
+    return module
+
+
 def _cache_root(version: str) -> Path:
-    explicit = os.environ.get("PARTME_BLENDER_MCP_CACHE")
-    if explicit:
-        base = Path(explicit).expanduser()
-    elif sys.platform == "darwin":
-        base = Path.home() / "Library/Caches/PartMe/BlenderDesign"
-    elif os.name == "nt":
-        base = Path(os.environ.get("LOCALAPPDATA", tempfile.gettempdir())) / "PartMe/BlenderDesign"
-    else:
-        base = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "partme/blender-design"
-    return base / "runtime" / version
+    return _environment().cache_root(version)
 
 
 def _python_version(command: list[str]) -> tuple[int, int] | None:
@@ -75,7 +82,7 @@ def _python_version(command: list[str]) -> tuple[int, int] | None:
         parts = result.stdout.strip().split(".")
         version = (int(parts[0]), int(parts[1]))
         return version if result.returncode == 0 and SUPPORTED_MIN <= version < SUPPORTED_MAX else None
-    except (OSError, ValueError, subprocess.SubprocessError):
+    except (OSError, ValueError, IndexError, subprocess.SubprocessError):
         return None
 
 
@@ -100,29 +107,15 @@ def _compatible_python() -> list[str]:
     raise BootstrapError("PartMe Blender MCP requires Python 3.11, 3.12, or 3.13")
 
 
-def _venv_python(root: Path) -> Path:
-    return root / "venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-
-
-def _marker_matches(root: Path, *, version: str, digest: str) -> bool:
-    python = _venv_python(root)
-    try:
-        marker = json.loads((root / "installed.json").read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return False
-    if marker != {"schemaVersion": "1.0.0", "runtimeVersion": version, "runtimeSha256": digest}:
-        return False
-    if not python.is_file():
-        return False
-    probe = subprocess.run(
-        [str(python), "-c", (
-            "import importlib.metadata as m,partme_blender_mcp;"
-            f"assert partme_blender_mcp.__version__=={version!r};"
-            "v=tuple(map(int,m.version('mcp').split('.')[:2]));assert (2,2)<=v<(3,0)"
-        )],
-        capture_output=True, text=True, timeout=30, check=False,
-    )
-    return probe.returncode == 0
+def detect_runtime(plugin_root: Path = PLUGIN_ROOT) -> dict:
+    """检测依赖和锁定的运行时代码，不触发安装。"""
+    plugin_root = Path(plugin_root).resolve()
+    lock, archive, _ = _load_lock(plugin_root)
+    version = lock["version"]
+    env = _environment(plugin_root)
+    result = env.discover(version, archive / "src", plugin=True, current=sys.executable)
+    return {**result, "version": version, "installed": False, "cache": str(env.cache_root(version)),
+            "message": env.MESSAGES[result["code"]]}
 
 
 def _acquire_lock(path: Path):
@@ -162,57 +155,45 @@ def _acquire_lock(path: Path):
 
 def ensure_runtime(plugin_root: Path = PLUGIN_ROOT) -> dict:
     plugin_root = Path(plugin_root).resolve()
+    status = detect_runtime(plugin_root)
+    if status["state"] == "ready":
+        return status
     lock, archive, digest = _load_lock(plugin_root)
-    version = str(lock["version"])
-    root = _cache_root(version)
+    version = lock["version"]
+    env = _environment(plugin_root)
+    root = env.cache_root(version)
     root.mkdir(parents=True, exist_ok=True)
-    if _marker_matches(root, version=version, digest=digest):
-        return {"version": version, "python": str(_venv_python(root)), "cache": str(root), "installed": False}
-
     lock_path = root / "install.lock"
     descriptor = _acquire_lock(lock_path)
-    staging = root / f"venv.staging-{os.getpid()}"
     try:
-        if _marker_matches(root, version=version, digest=digest):
-            return {"version": version, "python": str(_venv_python(root)), "cache": str(root), "installed": False}
+        status = detect_runtime(plugin_root)
+        if status["state"] == "ready":
+            return status
         command = _compatible_python()
-        shutil.rmtree(staging, ignore_errors=True)
-        print(f"PartMe Blender MCP: installing official SDK runtime {version}...", file=sys.stderr, flush=True)
-        subprocess.run([*command, "-m", "venv", str(staging)], check=True, timeout=120)
-        staging_python = staging / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-        subprocess.run(
-            [str(staging_python), "-m", "pip", "install", "--disable-pip-version-check", "--no-input", str(archive)],
-            check=True, timeout=300,
-        )
-        destination = root / "venv"
-        shutil.rmtree(destination, ignore_errors=True)
-        staging.replace(destination)
-        marker = {"schemaVersion": "1.0.0", "runtimeVersion": version, "runtimeSha256": digest}
-        (root / "installed.json").write_text(json.dumps(marker, sort_keys=True) + "\n", encoding="utf-8")
-        if not _marker_matches(root, version=version, digest=digest):
-            raise BootstrapError("installed MCP runtime failed its import probe")
-        return {"version": version, "python": str(_venv_python(root)), "cache": str(root), "installed": True}
-    except (OSError, subprocess.SubprocessError) as error:
-        raise BootstrapError(f"failed to install official MCP runtime: {error}") from error
+        print(f"PartMe Blender MCP: preparing isolated SDK runtime {version}...", file=sys.stderr, flush=True)
+        env.install_sdk(version, command=command, archive=archive, digest=digest)
+        status = detect_runtime(plugin_root)
+        if status["state"] != "ready":
+            raise BootstrapError("installed runtime failed final check: " + status["message"])
+        return {**status, "installed": True}
+    except (OSError, subprocess.SubprocessError, RuntimeError) as error:
+        raise BootstrapError("failed to prepare private MCP runtime: " + str(error)) from error
     finally:
-        shutil.rmtree(staging, ignore_errors=True)
         os.close(descriptor)
-        try:
-            lock_path.unlink()
-        except FileNotFoundError:
-            pass
+        lock_path.unlink(missing_ok=True)
 
 
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     try:
-        runtime = ensure_runtime()
-        if argv == ["--bootstrap-status"]:
+        if argv in (["--bootstrap-status"], ["--repair"]):
+            runtime = detect_runtime() if argv == ["--bootstrap-status"] else ensure_runtime()
             print(json.dumps(runtime, sort_keys=True))
             return 0
+        runtime = ensure_runtime()
         server = PLUGIN_ROOT / "scripts/blender_mcp_server.py"
         os.execv(runtime["python"], [runtime["python"], str(server), *argv])
-    except BootstrapError as error:
+    except (BootstrapError, RuntimeIntegrationError, ImportError, OSError) as error:
         print(f"PartMe Blender MCP bootstrap failed: {error}", file=sys.stderr, flush=True)
         return 1
     return 0

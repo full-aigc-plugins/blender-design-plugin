@@ -23,6 +23,7 @@ activate_runtime(PLUGIN_ROOT)
 
 from partme_blender_mcp.harness.mcp_adapter import McpAdapter, serve_stdio
 
+from scripts.camera_audit import approved_root
 from scripts.plugin_mcp_adapter import build_plugin_adapter
 
 
@@ -32,8 +33,10 @@ def main() -> int:
 
         return runtime_main(sys.argv[1:])
 
-    adapter = build_plugin_adapter(McpAdapter, plugin_root=PLUGIN_ROOT)
-    if len(sys.argv) > 1 and sys.argv[1] == "serve-remote":
+    remote = len(sys.argv) > 1 and sys.argv[1] == "serve-remote"
+    root = None if remote else approved_root(os.environ.get("PARTME_BLENDER_AUDIT_ROOT"))
+    adapter = build_plugin_adapter(McpAdapter, plugin_root=PLUGIN_ROOT, audit_root=root)
+    if remote:
         parser = argparse.ArgumentParser(prog="blender_mcp_server serve-remote")
         parser.add_argument("transport", choices=("streamable-http", "sse"))
         parser.add_argument("--host", default="127.0.0.1")

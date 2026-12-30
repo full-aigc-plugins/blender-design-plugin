@@ -32,7 +32,8 @@ def locked_artifact(plugin_root: Path, kind: str) -> tuple[Path, dict]:
     plugin_root = Path(plugin_root).resolve()
     data = _load_lock(plugin_root)
     artifact = data.get("artifacts", {}).get(kind)
-    if not isinstance(artifact, dict) or set(artifact) != {"path", "url", "sha256"}:
+    origin = "source" if kind == "managedAddon" else "url"
+    if not isinstance(artifact, dict) or set(artifact) != {"path", origin, "sha256"}:
         raise RuntimeIntegrationError(f"runtime lock has no valid {kind} artifact")
     candidate = plugin_root / artifact["path"]
     if candidate.is_symlink():

@@ -128,6 +128,7 @@ class SkillVendorTest(unittest.TestCase):
         result = vendor("update", consumer)
         self.assertEqual(result.returncode, 1)
         self.assertIn("demo-ghost", result.stdout)
+        self.assertFalse((consumer / "skills/demo-one").exists())
 
     def test_illegal_skill_name_is_rejected(self):
         upstream = make_upstream(self.base, {"demo-one": "first demo skill gate"})
@@ -145,6 +146,92 @@ class SkillVendorTest(unittest.TestCase):
         result = vendor("check", consumer, "--offline")
         self.assertEqual(result.returncode, 1)
         self.assertIn("missing from the tree", result.stdout)
+
+    def test_preflight_rejects_duplicate_sources_targets_and_links_before_copy(self):
+        upstream = make_upstream(self.base, {"demo-one": "example"})
+        consumer = make_consumer(self.base, upstream, ["demo-one"])
+        path = consumer / "skills.lock.json"
+        primary = json.loads(path.read_text())["sources"][0]
+        target = consumer / "skills/demo-one"
+        for secondary in (dict(primary, package="other"), dict(primary, dest="other/")):
+            path.write_text(json.dumps({"version": 1, "sources": [primary, secondary]}))
+            self.assertEqual(vendor("update", consumer).returncode, 1)
+            self.assertFalse(target.exists())
+        path.write_text(json.dumps({"version": 1, "sources": [primary]}))
+        if os.name != "nt":
+            (upstream / "skills/demo-one/linked").symlink_to(self.base)
+            result = vendor("update", consumer, "--source-path", f"demo-skills={upstream}")
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("link", result.stdout)
+            self.assertFalse(target.exists())
+
+    def test_secondary_source_license_tree_and_pinned_commit(self):
+        upstream = make_upstream(self.base, {"demo-one": "external"})
+        consumer = make_consumer(self.base, upstream, ["demo-one"])
+        path = consumer / "skills.lock.json"
+        lock = json.loads(path.read_text())
+        source = lock["sources"][0]
+        source.update(package="el4cteo-blender-skills",
+                      repo="https://github.com/EL4CTEO/blender-skills.git",
+                      dest="vendor/upstream/el4cteo-blender-skills/skills/",
+                      license={"spdx": "MIT"})
+        path.write_text(json.dumps(lock))
+        override = ("--source-path", f"el4cteo-blender-skills={upstream}")
+        self.assertEqual(vendor("update", consumer, *override).returncode, 1)
+        (upstream / "LICENSE").write_text("MIT License\n")
+        run_git(["add", "LICENSE"], upstream)
+        run_git(["commit", "-qm", "license"], upstream)
+        result = vendor("update", consumer, *override)
+        self.assertEqual(result.returncode, 0, result.stdout)
+        directory = (consumer / source["dest"]).parent
+        self.assertEqual((directory / "LICENSE").read_bytes(), b"MIT License\n")
+        self.assertEqual(vendor("check", consumer, "--offline").returncode, 0)
+        (directory / "LICENSE").write_text("changed")
+        self.assertEqual(vendor("check", consumer, "--offline").returncode, 1)
+        (directory / "LICENSE").write_text("MIT License\n")
+        (directory / "skills/extra").mkdir()
+        self.assertEqual(vendor("check", consumer, "--offline").returncode, 1)
+        (directory / "skills/extra").rmdir()
+        original = path.read_bytes()
+        (upstream / "skills/demo-one/SKILL.md").write_text("changed")
+        run_git(["commit", "-am", "upstream change"], upstream)
+        self.assertEqual(vendor("update", consumer, *override).returncode, 1)
+        self.assertEqual(original, path.read_bytes())
+        self.assertEqual(vendor("check", consumer, "--offline").returncode, 0)
+
+        candidate = self.base / "latest.json"
+        candidate.write_text('{"tag_name":"v1.1.0"}')
+        result = vendor("update", consumer, *override, "--release-json", str(candidate))
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertEqual(json.loads(path.read_text())["sources"][0]["ref"], "v1.1.0")
+        current = path.read_bytes()
+        self.assertEqual(vendor("update", consumer, *override, "--release-json", str(candidate)).returncode, 0)
+        self.assertEqual(path.read_bytes(), current)
+        (upstream / "LICENSE").write_text("MIT License changed")
+        run_git(["commit", "-am", "licence change"], upstream)
+        candidate.write_text('{"tag_name":"v1.2.0"}')
+        self.assertEqual(vendor("update", consumer, *override, "--release-json", str(candidate)).returncode, 1)
+        self.assertEqual(path.read_bytes(), current)
+        self.assertEqual(vendor("check", consumer, "--offline").returncode, 0)
+
+    def test_real_sources_separate_all_specialists(self):
+        primary, secondary = json.loads((ROOT / "skills.lock.json").read_text())["sources"]
+        self.assertEqual(len(primary["skills"]), 24)
+        self.assertEqual(len(list((ROOT / "skills").glob("*/SKILL.md"))), 38)
+        self.assertEqual(secondary["package"], "el4cteo-blender-skills")
+        self.assertEqual(len(secondary["skills"]), 28)
+        self.assertEqual(set(primary["skills"]) & set(secondary["skills"]),
+                         {"blender-character-rigging", "blender-simulation"})
+        self.assertEqual(secondary["dest"], "vendor/upstream/el4cteo-blender-skills/skills/")
+        self.assertEqual(vendor("check", ROOT, "--offline").returncode, 0)
+
+    def test_release_candidate_requires_newer_stable_tag(self):
+        from scripts.vendor.skill_vendor import newer_release
+        for tag in ("v2.1.3", "v1.3.2", "v3.0.0-beta", "main", "v2.1.4/other"):
+            self.assertIsNone(newer_release("v2.1.3", {"tag_name": tag}))
+        for flag in ("draft", "prerelease"):
+            self.assertIsNone(newer_release("v2.1.3", {"tag_name": "v3.0.0", flag: True}))
+        self.assertEqual(newer_release("v2.1.3", {"tag_name": "v2.1.10"}), "v2.1.10")
 
 
 if __name__ == "__main__":

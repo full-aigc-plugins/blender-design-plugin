@@ -34,7 +34,8 @@ def main() -> int:
             "提示：该请求疑似 Blender 相关。可用 /blender 总入口或细分命令 "
             "(/blender-design /blender-previs /blender-inspect /blender-preview "
             "/blender-export /blender-render /blender-recover /blender-dreamina)；"
-            "MCP 工具经 partme_blender 提供。"
+            "MCP 工具经 partme_blender 提供。专业判断先按 blender-use 选择一个 blender_skill_guide 专题，"
+            "仅连接或查询状态无需加载。只问方法时不要启动 Blender。"
         )
     return 0
 

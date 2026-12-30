@@ -14,7 +14,7 @@ modeling, lookdev, jobs, and validation decisions to the precise domain Skill ad
 
 Start one session per production task with `scripts/launch_harness.py`, then dispatch through
 `scripts/harness_cli.py --descriptor <descriptor> --request <file>`; see
-[managed sessions](../blender-managed/SKILL.md). An installed copy may live under a
+`blender-managed` (companion skills ship with `codex plugin add blender-design@full-aigc-plugins`). An installed copy may live under a
 different root than this repository, so hold the plugin root in one constant rather than
 rebuilding paths, and do not restart a session simply because the root moved — the process and
 its descriptor stay valid.
@@ -62,7 +62,7 @@ Keys are whitelisted per format and an unknown key is `INVALID_ARGUMENT`:
 There is no `export_cameras` or `export_lights` and no object-type filter, so a mesh-only model
 requires temporarily setting studio lights and cameras invisible, exporting with
 `use_visible`, then restoring them. Keep the `.blend` exported separately: a project file carries
-the studio rig, a GLB or FBX should not. See [export](../blender-design-export/SKILL.md).
+the studio rig, a GLB or FBX should not. See `blender-export`.
 
 ## Verify what you ship
 
@@ -86,5 +86,5 @@ Normalise scene scale to real units before lighting; a part built as 90 Blender 
 operation produces a defect, preserve the broken object as a hidden `*_DEFECTIVE` record in a
 `QA_Verify` collection, rebuild the part, and let the export omit it.
 
-For long or high-quality renders, use [background jobs](../blender-design-background-jobs/SKILL.md);
+For long or high-quality renders, use `blender-background-jobs`;
 the synchronous `preview.capture` path is EEVEE-bound and client-timeout-bound.

@@ -2,7 +2,7 @@
 
 > Modeling, rigging, materials, animation, rendering and export
 
-**Version**: 0.14.1 · **License**: Apache-2.0 · **Skills**: 38
+**Version**: 0.19.0 · **License**: Apache-2.0 · **Skills**: 38
 
 [简体中文](README.md) · [Install](#installation) · [Quick start](#quick-start) · [Project layout](#project-layout)
 
@@ -47,7 +47,7 @@ The runtime registry records 196 commands in Managed mode (18 at L1) and 201 com
 Host / agent
    │  invokes a skill
    ▼
-skills/blender-design-*  ──►  MCP server / pinned CLI
+skills/blender-*  ──►  MCP server / pinned CLI
                               │
                               ▼
                      target system / repository
@@ -87,6 +87,60 @@ Restart the host and start read-only.
 3. Make one bounded change.
 4. Read back target state, logs, and key metrics.
 5. Keep evidence; recover through the rollback path on failure.
+
+## Automatic MCP environment setup
+
+The plugin reuses compatible Python environments on startup. Install the companion Add-on with `blender_auto_setup`, then open **PartMe MCP → Access** in Blender and leave MCP Python blank. Both the Add-on and Runtime use the upstream 0.7.0-rc.3 release. If Blender still runs rc.2, save your work, upgrade the companion Add-on and restart Blender.
+
+- **Recheck** reports the environment source, Python version and SDK version without installing anything. Valid manual overrides take priority.
+- **Repair** first looks for a reusable environment. If dependencies are missing, repair or initial plugin startup can download them into a private virtual environment. It becomes active only after verification. System and Blender Python installations remain untouched. If no supported Python exists, install Python 3.11–3.13 and recheck.
+- Local stdio works with remote listeners off. Configure authentication before enabling Streamable HTTP or SSE individually.
+
+The plugin checks the official MCP SDK `>=2.2,<3` and matching Tencent Cloud dependencies. Run `node scripts/mcp_bootstrap.mjs --bootstrap-status` for an offline check or `node scripts/mcp_bootstrap.mjs --repair` to repair. Use `python3 scripts/package_connector.py --managed /tmp/partme-addon.zip` to export the `managedAddon` pinned in `runtime.lock.json`. See [Blender verification](docs/verification/mcp-environment.md).
+
+### Upgrading with saved settings
+
+The 0.19.0 companion restores the output and asset directories, execution mode, asset strategy and proxy setting from `partme_blender_mcp_settings.json` in Blender's user configuration directory. The output directory precedence is `outputRoot`, `PARTME_BLENDER_OUTPUT_ROOT`, the saved directory, then `~/partme/blender/design-outputs`. A directory override preserves read-only mode.
+
+Local MCP starts on normal foreground launches. To disable it, open **Preferences → Add-ons → PartMe Blender MCP**. Deleted managed caches are skipped while manual paths are preserved. Background processes and existing files require an explicit connection. See the [upgrade and connection checks](docs/verification/settings-upgrade.md).
+
+## Specialist guides
+
+The 38 public skills include 24 locked skills from our upstream and 14 plugin-owned skills.
+A second source, [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills),
+ships 28 read-only specialist guides under `vendor/upstream/`. They use a separate
+namespace, including for rigging and simulation. No additional plugin is needed.
+
+For a product shot with text space, `blender-use` can consult `camera-framing`.
+For GLB deformation, it can read `export-pipelines` and then `verify-delivery.md`.
+The `blender_skill_guide` MCP tool reads a single verified document using `topic`
+and optional `reference`, without a Blender session. If the host skips the guide,
+ask for the local Blender guidance or use the CLI from the plugin root.
+
+```bash
+python3 scripts/blender_guide.py --list
+python3 scripts/blender_guide.py --topic camera-framing
+python3 scripts/blender_guide.py --topic export-pipelines --reference verify-delivery.md
+python3 scripts/camera_audit.py --blend /absolute/shot.blend --camera Campaign \
+  --objects Product --start 1 --end 48 --safe 0.05 0.10 0.65 0.95
+```
+
+The camera check uses saved meshes and an existing camera in Blender 5.2 or 5.3.
+Bounds are normalized left, bottom, right, top. Exit 0 means pass, 3 means a measured
+failure. Other errors leave the check unverified. Review occlusion and cuts separately.
+Use Connector for unsaved edits. Set `PARTME_BLENDER_BIN` to select a Blender executable.
+Local stdio exposes `blender_camera_audit` only with an absolute approved
+`PARTME_BLENDER_AUDIT_ROOT`. Supply a relative blend path, mesh names, camera, start,
+end, safe rectangle and optionally min_fill. Remote transport has no audit endpoint.
+
+Only the check mode of `camera_frame` is integrated for execution. The 45 shipped
+tools do not imply permission to execute arbitrary scripts. Maintain only the plugin's
+[topic mapping](config/upstream-skill-routing.json) and adapters. Do not edit the
+snapshot. Stable updates go through review with the license, snapshot and lockfile.
+Verify offline with `python3 scripts/vendor/skill_vendor.py check --offline`
+and run `python3 tests/runtime/camera_audit_acceptance.py` with Blender.
+
+See the [local host and camera checks](docs/verification/el4cteo-skills.md) for the tested inputs, results and limits.
 
 ## Configuration
 
