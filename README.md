@@ -2,7 +2,7 @@
 
 > 建模、绑定、材质、动画、渲染与导出
 
-**版本**：0.19.0 · **许可证**：Apache-2.0 · **技能**：38 个
+**版本**：0.19.1 · **许可证**：Apache-2.0 · **技能**：38 个
 
 [English](README.en.md) · [安装](#安装) · [快速开始](#快速开始) · [项目结构](#项目结构)
 
@@ -78,7 +78,7 @@ codex plugin marketplace add partme-ai/full-aigc-plugins
 codex plugin add blender-design@full-aigc-plugins
 ```
 
-安装后重启宿主，先做只读检查。
+安装后重启宿主，先做只读检查。若 Codex 能连接 Blender，却找不到场景、UV 或专题工具，请按[默认会话工具发现检查](docs/verification/codex-tool-discovery.md)核对安装来源和模型可见清单。
 
 ## 快速开始
 
@@ -90,7 +90,7 @@ codex plugin add blender-design@full-aigc-plugins
 
 ## 自动配置 MCP 运行环境
 
-首次启动插件会优先复用已有的兼容环境。通过 `blender_auto_setup` 安装本版配套 Add-on 后，打开 Blender 的 **PartMe MCP → 接入**，将 MCP Python 留空即可。本版使用与 Runtime 同版的 0.7.0-rc.3 上游发行包。若 Blender 仍运行 rc.2，请先保存工程，升级配套 Add-on 并重启 Blender。
+首次启动插件会优先复用已有的兼容环境。通过 `blender_auto_setup` 安装本版配套 Add-on 后，打开 Blender 的 **PartMe MCP → 接入**，将 MCP Python 留空即可。本版使用与 Runtime 同版的 0.7.0-rc.4 上游发行包。若 Blender 仍运行 rc.3 或更早版本，请先保存工程，升级配套 Add-on 并重启 Blender。
 
 - **重新检测** 只检查环境。面板显示来源、Python 和 SDK 版本，保留可用的手动路径。
 - **一键修复** 先查找可复用环境。缺少依赖时，修复或插件首次启动会联网创建用户专用虚拟环境，验证成功后才启用。系统 Python 和 Blender 内置 Python 保持原样。如果机器上没有 Python 3.11–3.13，先安装其中一个版本再检测。
@@ -100,7 +100,7 @@ codex plugin add blender-design@full-aigc-plugins
 
 ### 升级后保留执行设置
 
-0.19.0 的配套包使用 Blender 用户配置目录中的 `partme_blender_mcp_settings.json`。输出目录、素材目录、执行模式、素材策略和代理模型选项会在升级后恢复。`blender_auto_setup` 优先使用明确传入的 `outputRoot` 或环境变量 `PARTME_BLENDER_OUTPUT_ROOT`，其次使用已保存目录，首次使用才默认选择 `~/partme/blender/design-outputs`。指定输出目录不会改变只读模式。
+0.19.1 的配套包使用 Blender 用户配置目录中的 `partme_blender_mcp_settings.json`。输出目录、素材目录、执行模式、素材策略和代理模型选项会在升级后恢复。`blender_auto_setup` 优先使用明确传入的 `outputRoot` 或环境变量 `PARTME_BLENDER_OUTPUT_ROOT`，其次使用已保存目录，首次使用才默认选择 `~/partme/blender/design-outputs`。指定输出目录不会改变只读模式。
 
 正常前台启动默认开启本地 MCP。可在 **偏好设置 → 插件 → PartMe Blender MCP** 关闭自动启动。失效的旧托管缓存会自动跳过，手动指定的路径仍保留。后台运行或直接打开已有工程时需手动连接。详见[升级与连接实测](docs/verification/settings-upgrade.md)。
 

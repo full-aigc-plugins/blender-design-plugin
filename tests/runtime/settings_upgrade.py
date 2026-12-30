@@ -87,12 +87,12 @@ def main():
             if not addons or addons.resolve() != root / "scripts":
                 raise RuntimeError("Blender 未使用隔离脚本目录")
             # 从最后一个公开版本取升级输入，避免用同版重装冒充升级。
-            old = root / "partme-blender-mcp-addon-0.7.0-rc.2.zip"
+            old = root / "partme-blender-mcp-addon-0.7.0-rc.3.zip"
             original = os.environ.get("PARTME_PREVIOUS_ADDON")
             data = Path(original).read_bytes() if original else subprocess.check_output(
-                ["git", "show", f"v0.16.3:vendor/{old.name}"], cwd=ROOT)
-            if hashlib.sha256(data).hexdigest() != "15a75518547048be21eac3cee3d733c03fee73e6c7f8189f346676b00279dfc7":
-                raise RuntimeError("升级基线与 v0.16.3 不一致")
+                ["git", "show", f"v0.19.0:vendor/{old.name}"], cwd=ROOT)
+            if hashlib.sha256(data).hexdigest() != "87731d503c3abdaa4216b6c104573352c23723b175e6287a65d9d8dc5112c46d":
+                raise RuntimeError("升级基线与 v0.19.0 不一致")
             old.write_bytes(data)
             auto_setup.install_addon(addons / "addons", old)
             seed = (

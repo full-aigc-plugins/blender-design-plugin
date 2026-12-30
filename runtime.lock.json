@@ -1,24 +1,24 @@
 {
   "schemaVersion": "1.0.0",
   "product": "PartMe Blender MCP",
-  "version": "0.7.0-rc.3",
+  "version": "0.7.0-rc.4",
   "repository": "https://github.com/full-aigc-plugins/blender-mcp",
-  "release": "https://github.com/full-aigc-plugins/blender-mcp/releases/tag/v0.7.0-rc.3",
+  "release": "https://github.com/full-aigc-plugins/blender-mcp/releases/tag/v0.7.0-rc.4",
   "artifacts": {
     "addon": {
-      "path": "vendor/partme-blender-mcp-addon-0.7.0-rc.3.zip",
-      "url": "https://github.com/full-aigc-plugins/blender-mcp/releases/download/v0.7.0-rc.3/partme-blender-mcp-addon-0.7.0-rc.3.zip",
-      "sha256": "87731d503c3abdaa4216b6c104573352c23723b175e6287a65d9d8dc5112c46d"
+      "path": "vendor/partme-blender-mcp-addon-0.7.0-rc.4.zip",
+      "url": "https://github.com/full-aigc-plugins/blender-mcp/releases/download/v0.7.0-rc.4/partme-blender-mcp-addon-0.7.0-rc.4.zip",
+      "sha256": "cd3693fe0387a6be13b734ad3f6c3b5e77904d7413a46610587c819194d985c3"
     },
     "runtime": {
-      "path": "vendor/partme-blender-mcp-runtime-0.7.0-rc.3.zip",
-      "url": "https://github.com/full-aigc-plugins/blender-mcp/releases/download/v0.7.0-rc.3/partme-blender-mcp-runtime-0.7.0-rc.3.zip",
-      "sha256": "b0f4839472933a108034911e8911a038be9135f2389b7bbe8859a833586f2e21"
+      "path": "vendor/partme-blender-mcp-runtime-0.7.0-rc.4.zip",
+      "url": "https://github.com/full-aigc-plugins/blender-mcp/releases/download/v0.7.0-rc.4/partme-blender-mcp-runtime-0.7.0-rc.4.zip",
+      "sha256": "d73f88cfc485e80fef6dce00240fad8828add17b588f317eaac7aaa8c5b15390"
     },
     "managedAddon": {
-      "path": "vendor/managed/partme-blender-mcp-addon-0.7.0-rc.3.zip",
-      "sha256": "87731d503c3abdaa4216b6c104573352c23723b175e6287a65d9d8dc5112c46d",
-      "source": "https://github.com/full-aigc-plugins/blender-mcp/releases/download/v0.7.0-rc.3/partme-blender-mcp-addon-0.7.0-rc.3.zip"
+      "path": "vendor/managed/partme-blender-mcp-addon-0.7.0-rc.4.zip",
+      "sha256": "cd3693fe0387a6be13b734ad3f6c3b5e77904d7413a46610587c819194d985c3",
+      "source": "https://github.com/full-aigc-plugins/blender-mcp/releases/download/v0.7.0-rc.4/partme-blender-mcp-addon-0.7.0-rc.4.zip"
     }
   }
 }
