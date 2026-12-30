@@ -237,7 +237,7 @@ class TestStructureLegalAndAssets(unittest.TestCase):
 
     def test_third_party_notices_disclose_pinned_partme_runtime(self) -> None:
         text = (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
-        self.assertIn("PartMe Blender MCP 0.7.0-rc.5", text)
+        self.assertIn("PartMe Blender MCP 0.7.0-rc.6", text)
         self.assertIn("runtime.lock.json", text)
         self.assertNotIn("jimeng_blender_uploader", text)
 
@@ -334,7 +334,7 @@ class TestValidatorRejectsDefects(unittest.TestCase):
         self._rejects()
 
     def test_rejects_corrupt_pinned_partme_runtime(self):
-        target = self.repo / "vendor/partme-blender-mcp-runtime-0.7.0-rc.5.zip"
+        target = self.repo / "vendor/partme-blender-mcp-runtime-0.7.0-rc.6.zip"
         target.write_bytes(target.read_bytes() + b"corrupt")
         self._rejects()
 
